@@ -14,13 +14,14 @@ dist-ssr
 *.local
 *.tsbuildinfo
 
-# Environment variables
+# Environment secrets
 .env
 .env.*
 !.env.example
 
 # Editor directories and files
 .vscode/*
+!.vscode/settings.json
 !.vscode/extensions.json
 .idea
 .DS_Store
@@ -31,6 +32,7 @@ Thumbs.db
 *.sln
 *.sw?
 
-# Video/Media binary working files (keep final assets in public/assets/)
+# Temporary and build artifacts
 *.tmp
 *.bak
+*.cache
