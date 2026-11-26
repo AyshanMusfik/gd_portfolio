@@ -1,11 +1,13 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { useSmoothScroll } from '../../hooks/useSmoothScroll';
 
 export const Layout: React.FC = () => {
   useSmoothScroll();
+  const location = useLocation();
+  const isWorkRoute = location.pathname === '/work';
 
   return (
     <div className="flex min-h-screen flex-col bg-black text-text-primary antialiased selection:bg-accent selection:text-black">
@@ -19,11 +21,11 @@ export const Layout: React.FC = () => {
 
       <Header />
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className={`flex-1 ${isWorkRoute ? 'h-screen overflow-hidden' : ''}`}>
         <Outlet />
       </main>
 
-      <Footer />
+      {!isWorkRoute && <Footer />}
     </div>
   );
 };

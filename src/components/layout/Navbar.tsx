@@ -56,7 +56,7 @@ export const Navbar: React.FC = () => {
         <Link
           to="/"
           className="group flex items-center gap-2.5 focus:outline-none"
-          aria-label={`${siteConfig.title} — Home`}
+          aria-label={`${siteConfig.wordmark} — Home`}
         >
           <span className="h-2 w-2 rounded-full bg-accent transition-transform duration-300 group-hover:scale-125" />
           <span className="font-display text-base sm:text-lg font-bold tracking-tight text-text-primary uppercase group-hover:text-white transition-colors">
@@ -68,8 +68,10 @@ export const Navbar: React.FC = () => {
         <div className="hidden md:flex items-center gap-10">
           <nav className="flex items-center gap-8" aria-label="Main Navigation">
             {mainNavigation.map((item) => {
-              const isWorkActive =
-                item.path === '/work' && location.pathname.startsWith('/work');
+              const isActive =
+                item.path === '/work'
+                  ? location.pathname.startsWith('/work')
+                  : location.pathname === item.path;
 
               return (
                 <Link
@@ -77,7 +79,7 @@ export const Navbar: React.FC = () => {
                   to={item.path}
                   onClick={() => handleNavClick(item.path)}
                   className={`group relative text-xs tracking-widest uppercase transition-colors duration-200 py-1 ${
-                    isWorkActive
+                    isActive
                       ? 'text-text-primary font-semibold'
                       : 'text-text-secondary hover:text-text-primary'
                   }`}
@@ -86,7 +88,7 @@ export const Navbar: React.FC = () => {
                   {/* Subtle hover underline reveal */}
                   <span
                     className={`absolute bottom-0 left-0 h-[1.5px] bg-accent transition-all duration-300 ${
-                      isWorkActive
+                      isActive
                         ? 'w-full'
                         : 'w-0 group-hover:w-full'
                     }`}

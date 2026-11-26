@@ -33,7 +33,7 @@ Key aesthetic and technical pillars:
 - [x] **Task 01**: Project foundation (Vite, React 19, TypeScript, Tailwind, Lenis, routing, verification).
 - [x] **Task 02**: Design system, responsive Navbar, 5-layer cinematic HeroSection, sound/replay controls, and Services Marquee. Completed desktop & mobile framing refinements and seamless audio unlock.
 - [ ] **Task 03**: Advanced animations (GSAP enhancements, text reveal animations, page transitions).
-- [ ] **Task 04**: Portfolio gallery & project details.
+- [x] **Task 04 / Work Page**: Immersive 2-row checkerboard editorial gallery at `/work`. 7 real projects from uploaded assets. `CheckerboardGallery` → `ProjectDetailModal` → `Lightbox` component architecture. Horizontal scroll (wheel/drag/touch/keys). Full-screen project detail + lightbox. Mobile vertical card layout. TIF → JPG asset conversion. All verification checks pass (tsc 0, eslint 0, build clean). **Awaiting user visual approval before GitHub push.**
 - [ ] **Task 05**: About, skills, CV & contact.
 - [ ] **Task 06**: Responsive design & optimization.
 - [ ] **Task 07**: Final QA & documentation.

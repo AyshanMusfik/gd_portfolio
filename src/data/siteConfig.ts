@@ -62,14 +62,14 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  title: '[Designer Name] — Graphic Designer & Creative Director',
-  shortTitle: '[Designer Name]',
-  wordmark: 'STUDIO GD',
-  tagLine: 'Visual Identity, Editorial Design & Creative Direction',
+  title: 'Ayshan Musfik — Creative Graphic Designer',
+  shortTitle: 'Ayshan Musfik',
+  wordmark: 'AYSHAN.',
+  tagLine: 'Graphic Design, Social Media & Digital Content',
   description:
-    'Premium graphic design portfolio showcasing visual identities, editorial design, and creative direction.',
+    'Ayshan Musfik — Creative Graphic Designer based in Sri Lanka. Specializing in branding, digital marketing, social media design, and print-ready artwork.',
   siteUrl: 'https://gd-portfolio.onrender.com',
-  author: '[Designer Name]',
+  author: 'Ayshan Musfik',
   heroMedia: {
     // WebM not yet available. To add: encode hero-desktop.webm (VP9) and place in /assets/videos/.
     desktopVideoWebm: '',
@@ -106,7 +106,7 @@ export const siteConfig: SiteConfig = {
     },
     secondaryCta: {
       label: 'ABOUT ME',
-      path: '#about',
+      path: '/about',
     },
     scrollIndicatorText: 'SCROLL TO EXPLORE',
   },

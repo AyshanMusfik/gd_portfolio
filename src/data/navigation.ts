@@ -12,17 +12,17 @@ export interface NavActionCta {
 
 export const mainNavigation: readonly NavItem[] = [
   { label: 'Work', path: '/work' },
-  { label: 'About', path: '/#about' },
-  { label: 'Contact', path: '/#contact' },
+  { label: 'About', path: '/about' },
+  { label: 'Contact', path: '/contact' },
 ];
 
 export const navActionCta: NavActionCta = {
   label: "Let's Talk",
-  path: '/#contact',
+  path: '/contact',
 };
 
 export const footerNavigation: readonly NavItem[] = [
   { label: 'Work', path: '/work' },
-  { label: 'About', path: '/#about' },
-  { label: 'Contact', path: '/#contact' },
+  { label: 'About', path: '/about' },
+  { label: 'Contact', path: '/contact' },
 ];

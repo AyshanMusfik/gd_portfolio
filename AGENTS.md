@@ -33,25 +33,28 @@ gd_portfolio/
 ├── public/
 │   ├── assets/
 │   │   ├── images/
-│   │   │   ├── profile/          # Designer portraits, hero poster & mobile fallbacks
-│   │   │   ├── logos/            # Client logos & monograms
-│   │   │   ├── branding/         # Brand identity mockups & collateral
-│   │   │   ├── posters/          # Poster art & typography
-│   │   │   ├── social-media/     # Marketing & campaign assets
-│   │   │   ├── mockups/          # Editorial, packaging & 3D mockups
-│   │   │   └── other/            # Miscellaneous visual assets
-│   │   ├── videos/               # Hero videos (hero-desktop.mp4, hero-desktop.webm)
-│   │   ├── audio/                # Ambient sound design assets (if enabled)
-│   │   ├── fonts/                # Self-hosted webfonts
-│   │   └── documents/            # Resume / CV PDF documents
-│   ├── favicon.svg               # Editorial vector monogram icon
-│   └── robots.txt                # Search index directives
+│   │   │   ├── profile/              # Designer portraits, hero poster & mobile fallbacks
+│   │   │   ├── logos/                # Client logos & monograms (JPG, converted from TIF)
+│   │   │   ├── branding/             # Royal Nature Plus brand identity & packaging mockups
+│   │   │   ├── posters/              # Campaign poster art & typography (JPG, converted from TIF)
+│   │   │   ├── book frnt pg/         # Editorial book cover series (JPG)
+│   │   │   ├── invitation/           # Event invitation suite designs (JPG, converted from TIF)
+│   │   │   ├── visting card/         # Executive stationery & visiting card designs (JPG)
+│   │   │   ├── social-media/         # Marketing & campaign assets
+│   │   │   ├── mockups/              # Editorial, packaging & 3D mockups
+│   │   │   └── other/                # Miscellaneous visual assets
+│   │   ├── videos/                   # Hero videos (hero-desktop.mp4, hero-desktop.webm)
+│   │   ├── audio/                    # Ambient sound design assets (if enabled)
+│   │   ├── fonts/                    # Self-hosted webfonts
+│   │   └── documents/                # Resume / CV PDF documents
+│   ├── favicon.svg                   # Editorial vector monogram icon
+│   └── robots.txt                    # Search index directives
 ├── src/
 │   ├── components/
 │   │   ├── layout/               # Header, Footer, Layout wrapper
 │   │   ├── ui/                   # Buttons, badges, modal dialogs, drawers
 │   │   ├── animations/           # GSAP transition wrappers, reveal effects
-│   │   └── portfolio/            # Gallery grids, filter bars, project cards
+│   │   └── portfolio/            # CheckerboardGallery, ProjectDetailModal, Lightbox
 │   ├── sections/                 # Modular home sections (Hero, Featured, About, Contact)
 │   ├── pages/                    # Route views (HomePage, WorkPage, ProjectDetailPage, NotFoundPage)
 │   ├── data/                     # Centralized content (profile.ts, projects.ts, navigation.ts, siteConfig.ts)
@@ -142,3 +145,84 @@ Before concluding any task, execute the verification suite:
 2. **Never** automatically jump ahead to the next task in `docs/TASK_TRACKER.md`.
 3. Update `docs/TASK_TRACKER.md` and related docs after each task is completed and verified.
 4. Provide a structured completion report and await user feedback.
+
+---
+
+## 10. Work Page & Portfolio Architecture (Task 04 — Completed)
+
+### Component Hierarchy
+```
+WorkPage (/work)
+  └── CheckerboardGallery          # 2-row horizontal editorial gallery
+        └── [click] ProjectDetailModal  # Full-screen project detail overlay
+              └── [click artwork] Lightbox  # Full-resolution image viewer
+```
+
+### Component Locations
+| Component | Path | Purpose |
+|---|---|---|
+| `CheckerboardGallery` | `src/components/portfolio/CheckerboardGallery.tsx` | Horizontal 2-row checkerboard gallery with scroll/drag/touch/key navigation |
+| `ProjectDetailModal` | `src/components/portfolio/ProjectDetailModal.tsx` | Full-screen project modal with artwork grid and prev/next project switcher |
+| `Lightbox` | `src/components/portfolio/Lightbox.tsx` | Full-resolution artwork viewer with ← → ESC keyboard navigation |
+| `WorkPage` | `src/pages/WorkPage.tsx` | Route page at `/work`; syncs selected project to URL `?project=slug` |
+| `projects.ts` | `src/data/projects.ts` | Centralized project database — all portfolio content lives here |
+
+### Project Data Structure (`src/data/projects.ts`)
+Every project follows the `Project` interface (`src/types/project.ts`). Key fields:
+
+```typescript
+{
+  id: 'project-01',          // Unique ID — never reuse
+  slug: 'book-cover-series', // URL-safe slug — appears in ?project= param
+  title: 'Book Cover Series',
+  category: 'Editorial & Print',   // Must be a valid ProjectCategory
+  shortDescription: '...',   // 1-2 sentence teaser; shown in mobile cards
+  detailedDescription: '...', // 3-5 sentence curatorial statement in detail modal
+  coverImage: { src: '/assets/images/...', alt: '...' },  // Gallery panel cover
+  gallery: [                 // All artwork shown inside ProjectDetailModal
+    { id: 'unique-id', url: '/assets/images/...', alt: '...', caption: '...' }
+  ],
+  tools: ['Adobe Illustrator', 'Photoshop'],
+  year: '2024',
+  featured: true,
+  order: 1,                  // Display order in gallery (1 = first column)
+}
+```
+
+### Current Projects (7 total)
+| Order | ID | Title | Category | Asset Folder |
+|---|---|---|---|---|
+| 01 | `project-01` | Book Cover Series | Editorial & Print | `book frnt pg/` |
+| 02 | `project-02` | Royal Nature Plus | Branding & Identity | `branding/`, `logos/Royal Nature Plus` |
+| 03 | `project-03` | Campaign Posters | Poster Design | `posters/` |
+| 04 | `project-04` | Logo Architecture | Branding & Identity | `logos/` |
+| 05 | `project-05` | Invitation Suite | Editorial & Print | `invitation/` |
+| 06 | `project-06` | Healthcare Brands | Branding & Identity | `logos/Health Care.jpg`, etc. |
+| 07 | `project-07` | Stationery & Cards | Branding & Identity | `visting card/` |
+
+### Adding a New Project (Future Agent Instructions)
+1. Add new JPG assets to the appropriate folder under `public/assets/images/`.
+   - If assets are TIF/TIFF: convert to web-optimized JPG (max 2560px, 85% quality) using WPF `TiffBitmapDecoder` — do NOT use `System.Drawing` (fails on CMYK). See `scripts/process-assets.ps1` for reference.
+2. Open `src/data/projects.ts`.
+3. Add a new object to the `projects` array following the structure above.
+4. Set `order` to the next sequential number.
+5. Add the project's assets to the `gallery` array — use actual file paths relative to `public/`.
+6. Run `npx tsc --noEmit` and `npm run lint` to verify no type errors.
+7. The gallery will automatically render the new project in the correct checkerboard position.
+
+### Asset Format Rules
+- **Source files**: Original TIF files are preserved on disk but **not committed** to Git (`.gitignore` excludes `*.tif`).
+- **Web assets**: Only JPG conversions are committed. Keep files ≤ 2MB each.
+- **Path convention**: All `src` / `url` paths are relative to `public/` and start with `/assets/`.
+- **Spaces in folder names**: Allowed in paths (e.g. `book frnt pg/`) — browsers handle URL encoding automatically in `<img src>`.
+
+### Lenis / Scroll Architecture
+- The Work page uses `data-lenis-prevent` on the gallery scroll container to prevent Lenis from intercepting horizontal wheel events.
+- `Layout.tsx` detects the `/work` route and sets `overflow-hidden h-screen` on `<main>` and hides the Footer — do not remove this logic.
+- `ProjectDetailModal` locks `document.body.style.overflow = 'hidden'` while open and restores it on close.
+
+### CSS Animation Utilities (Work Page)
+These are defined in `src/styles/index.css` (not Tailwind config):
+- `.animate-fadeIn` — used by `ProjectDetailModal` and `Lightbox` entrance
+- `.animate-zoomIn` — used by `Lightbox` image swap
+- `.no-scrollbar` — used by `CheckerboardGallery` horizontal scroll track

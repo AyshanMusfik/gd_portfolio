@@ -365,13 +365,13 @@ export const HeroSection: React.FC = () => {
               </Link>
 
               {/* Secondary — ghost outline */}
-              <a
-                href={heroContent.secondaryCta.path}
+              <Link
+                to={heroContent.secondaryCta.path}
                 className="group inline-flex items-center gap-2 border border-white/20 bg-transparent text-xs font-semibold tracking-widest uppercase text-text-primary transition-all duration-250 hover:border-white/40 hover:bg-white/5 active:scale-[0.98]"
                 style={{ padding: '0.75rem 1.5rem', letterSpacing: '0.12em' }}
               >
                 <span>{heroContent.secondaryCta.label}</span>
-              </a>
+              </Link>
             </div>
           </div>
         </div>

@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, Calendar, Layers, PenTool } from 'lucide-react';
-import { getProjectBySlug } from '../data/projects';
+import { ArrowLeft, ArrowRight, Layers, Calendar, PenTool, Maximize2 } from 'lucide-react';
+import { projects, getProjectBySlug } from '../data/projects';
+import { Lightbox } from '../components/portfolio/Lightbox';
 
 export const ProjectDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const project = slug ? getProjectBySlug(slug) : undefined;
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   if (!project) {
     return (
@@ -27,112 +29,199 @@ export const ProjectDetailPage: React.FC = () => {
     );
   }
 
-  return (
-    <div className="w-full pt-32 pb-24 min-h-screen bg-black">
-      <div className="site-container space-y-12">
-        {/* Breadcrumb / Back Link */}
-        <Link
-          to="/work"
-          className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-text-muted hover:text-text-primary transition-colors"
-        >
-          <ArrowLeft size={14} />
-          <span>Back to Archive</span>
-        </Link>
+  const currentIndex = projects.findIndex((p) => p.id === project.id);
+  const prevProject = currentIndex > 0 ? projects[currentIndex - 1] : projects[projects.length - 1];
+  const nextProject = currentIndex < projects.length - 1 ? projects[currentIndex + 1] : projects[0];
 
-        {/* Project Header */}
-        <div className="space-y-6 max-w-4xl border-b border-border-subtle pb-12">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="border border-border-subtle bg-surface-secondary px-3 py-1 text-xs uppercase tracking-widest text-text-secondary">
+  return (
+    <div className="w-full pt-28 pb-24 min-h-screen bg-black text-text-primary">
+      <div className="site-container space-y-16 max-w-6xl">
+        {/* Breadcrumb / Back Link */}
+        <div className="flex items-center justify-between border-b border-white/10 pb-6">
+          <Link
+            to="/work"
+            className="group inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-widest text-text-secondary hover:text-accent transition-colors"
+          >
+            <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />
+            <span>Back to All Works</span>
+          </Link>
+
+          <div className="flex items-center gap-2 text-xs font-mono tracking-widest text-text-muted uppercase">
+            <span className="text-accent font-bold">
+              {String(project.order || currentIndex + 1).padStart(2, '0')}
+            </span>
+            <span>/</span>
+            <span>{String(projects.length).padStart(2, '0')}</span>
+          </div>
+        </div>
+
+        {/* Project Header Info */}
+        <div className="space-y-8 border-b border-white/10 pb-12">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="border border-accent/40 bg-accent/10 px-3 py-1 text-[11px] font-bold tracking-widest uppercase text-accent">
               {project.category}
             </span>
-            <span className="text-xs text-text-muted uppercase tracking-widest">
+            <span className="text-xs font-mono tracking-widest text-text-muted">
               {project.year}
             </span>
           </div>
 
-          <h1 className="font-display text-4xl sm:text-6xl font-black uppercase tracking-tight text-text-primary">
+          <h1 className="font-display text-4xl sm:text-6xl md:text-7xl font-black uppercase tracking-tight text-white leading-none">
             {project.title}
           </h1>
 
-          <p className="text-lg sm:text-xl text-text-secondary font-light leading-relaxed">
+          <p className="max-w-3xl text-lg sm:text-xl text-text-secondary font-light leading-relaxed">
             {project.shortDescription}
           </p>
-        </div>
 
-        {/* Project Meta Details */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 py-6 border-b border-border-subtle text-sm">
-          {project.client?.name && (
+          {/* Project Metadata Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 pt-6 border-t border-white/5 text-xs">
             <div className="space-y-1">
-              <span className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-text-muted">
-                <Layers size={14} /> Client / Studio
+              <span className="flex items-center gap-1.5 text-text-muted uppercase tracking-wider text-[10px]">
+                <Layers size={12} className="text-accent" /> Category
               </span>
-              <p className="font-medium text-text-primary">{project.client.name}</p>
+              <p className="font-semibold text-text-primary uppercase tracking-wide">
+                {project.category}
+              </p>
             </div>
-          )}
 
-          <div className="space-y-1">
-            <span className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-text-muted">
-              <Calendar size={14} /> Year
-            </span>
-            <p className="font-medium text-text-primary">{project.year}</p>
-          </div>
-
-          <div className="space-y-1">
-            <span className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-text-muted">
-              <PenTool size={14} /> Tools & Software
-            </span>
-            <p className="font-medium text-text-primary">{project.tools.join(', ')}</p>
-          </div>
-
-          {project.externalLinks && project.externalLinks.length > 0 && (
             <div className="space-y-1">
-              <span className="text-xs uppercase tracking-wider text-text-muted">External Links</span>
-              <div className="flex flex-col gap-1">
-                {project.externalLinks.map((link) => (
-                  <a
-                    key={link.url}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-text-secondary hover:text-text-primary transition-colors"
-                  >
-                    <span>{link.label}</span>
-                    <ExternalLink size={12} className="text-accent" />
-                  </a>
-                ))}
-              </div>
+              <span className="flex items-center gap-1.5 text-text-muted uppercase tracking-wider text-[10px]">
+                <Calendar size={12} className="text-accent" /> Year
+              </span>
+              <p className="font-semibold text-text-primary uppercase tracking-wide">
+                {project.year}
+              </p>
             </div>
-          )}
+
+            <div className="space-y-1 col-span-2 sm:col-span-1">
+              <span className="flex items-center gap-1.5 text-text-muted uppercase tracking-wider text-[10px]">
+                <PenTool size={12} className="text-accent" /> Tools & Disciplines
+              </span>
+              <p className="font-semibold text-text-primary uppercase tracking-wide">
+                {project.tools.join(' • ')}
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* Narrative / Detailed Description */}
+        {/* Narrative / Context */}
         <div className="max-w-3xl space-y-4">
-          <h2 className="text-xs uppercase tracking-widest text-text-muted">Project Overview</h2>
-          <p className="text-base text-text-secondary leading-relaxed whitespace-pre-line">
+          <h2 className="text-xs font-bold tracking-widest uppercase text-accent">
+            Curatorial Statement
+          </h2>
+          <p className="text-base text-text-secondary leading-relaxed font-normal whitespace-pre-line">
             {project.detailedDescription}
           </p>
         </div>
 
-        {/* Gallery Placeholders */}
-        <div className="space-y-8 pt-8">
-          <h2 className="text-xs uppercase tracking-widest text-text-muted">Project Visuals</h2>
-          <div className="grid grid-cols-1 gap-8">
-            {project.gallery.map((media) => (
-              <div
+        {/* Media Showcase Grid */}
+        <div className="space-y-8">
+          <div className="flex items-end justify-between border-b border-white/10 pb-4">
+            <div>
+              <h2 className="text-xs font-bold tracking-widest uppercase text-accent">
+                Exhibition Artifacts
+              </h2>
+              <p className="text-xs text-text-muted mt-1">
+                {project.gallery.length} authentic high-resolution works in this suite
+              </p>
+            </div>
+            <span className="text-[11px] text-text-muted uppercase tracking-wider hidden sm:block">
+              Click artwork to expand
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+            {project.gallery.map((media, idx) => (
+              <figure
                 key={media.id}
-                className="border border-border-subtle bg-surface-secondary p-4 space-y-3"
+                onClick={() => setLightboxIndex(idx)}
+                className="group relative cursor-pointer border border-white/10 bg-surface-secondary overflow-hidden transition-all duration-300 hover:border-accent"
               >
-                <div className="aspect-[16/9] bg-surface-elevated flex items-center justify-center border border-border-subtle text-text-muted text-xs uppercase tracking-widest text-center px-4">
-                  [Visual Asset Placeholder: {media.url}]
+                <div className="relative aspect-[4/3] sm:aspect-[16/11] w-full overflow-hidden bg-black/60 flex items-center justify-center p-3">
+                  <img
+                    src={media.url}
+                    alt={media.alt || `${project.title} Artifact ${idx + 1}`}
+                    className="max-h-full max-w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                    loading="lazy"
+                  />
+
+                  {/* Hover Overlay with Zoom Icon */}
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                    <span className="inline-flex items-center gap-2 border border-accent bg-black/80 px-4 py-2 text-xs font-bold tracking-widest uppercase text-accent">
+                      <Maximize2 size={13} />
+                      <span>View Fullscreen</span>
+                    </span>
+                  </div>
                 </div>
+
                 {media.caption && (
-                  <p className="text-xs text-text-secondary italic">{media.caption}</p>
+                  <figcaption className="border-t border-white/10 px-4 py-3 text-xs text-text-secondary flex items-center justify-between">
+                    <span className="font-mono text-[10px] text-accent mr-2">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="truncate flex-1 text-text-primary text-[11px] uppercase tracking-wider">
+                      {media.caption}
+                    </span>
+                  </figcaption>
                 )}
-              </div>
+              </figure>
             ))}
           </div>
         </div>
+
+        {/* Previous / Next Project Switcher Footer */}
+        <nav
+          aria-label="Project switcher"
+          className="border-t border-white/10 pt-12 grid grid-cols-1 sm:grid-cols-2 gap-6"
+        >
+          {prevProject && (
+            <Link
+              to={`/work/${prevProject.slug}`}
+              className="group flex flex-col items-start border border-white/10 bg-surface-secondary p-6 text-left transition-all duration-300 hover:border-accent hover:bg-surface-elevated"
+            >
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase text-text-muted group-hover:text-accent mb-2">
+                <ArrowLeft size={12} className="transition-transform group-hover:-translate-x-1" />
+                <span>Previous Work</span>
+              </span>
+              <span className="font-display text-lg sm:text-xl font-bold uppercase text-white group-hover:text-accent transition-colors">
+                {prevProject.title}
+              </span>
+              <span className="text-xs text-text-muted uppercase tracking-wider mt-1">
+                {prevProject.category}
+              </span>
+            </Link>
+          )}
+
+          {nextProject && (
+            <Link
+              to={`/work/${nextProject.slug}`}
+              className="group flex flex-col items-end border border-white/10 bg-surface-secondary p-6 text-right transition-all duration-300 hover:border-accent hover:bg-surface-elevated sm:col-start-2"
+            >
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase text-text-muted group-hover:text-accent mb-2">
+                <span>Next Work</span>
+                <ArrowRight size={12} className="transition-transform group-hover:translate-x-1" />
+              </span>
+              <span className="font-display text-lg sm:text-xl font-bold uppercase text-white group-hover:text-accent transition-colors">
+                {nextProject.title}
+              </span>
+              <span className="text-xs text-text-muted uppercase tracking-wider mt-1">
+                {nextProject.category}
+              </span>
+            </Link>
+          )}
+        </nav>
       </div>
+
+      {/* Lightbox Modal */}
+      {lightboxIndex !== null && (
+        <Lightbox
+          items={project.gallery}
+          activeIndex={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          onIndexChange={setLightboxIndex}
+        />
+      )}
     </div>
   );
 };

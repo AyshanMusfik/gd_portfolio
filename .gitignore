@@ -43,3 +43,13 @@ Thumbs.db
 *.jpg.jpeg
 *.jpeg.jpg
 *.webp.webp
+
+# Original TIF/TIFF source files — large CMYK files (40-130 MB each).
+# Web-optimized JPG conversions are committed instead.
+*.tif
+*.tiff
+*.TIF
+*.TIFF
+
+# Asset processing scripts (not needed in production repo)
+scripts/
