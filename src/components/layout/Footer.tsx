@@ -1,9 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Mail, MapPin } from 'lucide-react';
+import { Mail, MapPin } from 'lucide-react';
 import { profileData } from '../../data/profile';
 import { footerNavigation } from '../../data/navigation';
 import { siteConfig } from '../../data/siteConfig';
+import { SocialLinks } from '../ui/SocialLinks';
 
 export const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
@@ -62,37 +63,21 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Contact Column */}
+          {/* Connect / Social Column */}
           <div className="space-y-4">
             <span className="text-[11px] font-semibold tracking-ultra uppercase text-text-muted">
               Connect
             </span>
-            <ul className="space-y-2.5">
-              <li>
-                <a
-                  href={`mailto:${profileData.email}`}
-                  className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-text-secondary hover:text-text-primary transition-colors duration-150"
-                  aria-label="Send email to Ayshan"
-                >
-                  <span>Email</span>
-                  <ArrowUpRight size={12} className="opacity-60 text-accent" />
-                </a>
-              </li>
-              {profileData.socialLinks.map((social) => (
-                <li key={social.platform}>
-                  <a
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-text-secondary hover:text-text-primary transition-colors duration-150"
-                    aria-label={social.ariaLabel}
-                  >
-                    <span>{social.platform}</span>
-                    <ArrowUpRight size={12} className="opacity-60 text-accent" />
-                  </a>
-                </li>
-              ))}
-            </ul>
+            {/* Social icon cluster */}
+            <SocialLinks size="md" className="mb-2" />
+            {/* Email text link */}
+            <a
+              href={`mailto:${profileData.email}`}
+              className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-text-secondary hover:text-accent transition-colors duration-150"
+              aria-label="Send email to Ayshan"
+            >
+              <span>{profileData.email}</span>
+            </a>
           </div>
         </div>
 

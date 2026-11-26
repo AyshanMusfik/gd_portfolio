@@ -4,6 +4,7 @@ import { Mail, Phone, MapPin, Copy, Check, ArrowUpRight } from 'lucide-react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { profileData } from '../data/profile';
+import { SocialLinks } from '../components/ui/SocialLinks';
 
 gsap.registerPlugin(useGSAP);
 
@@ -31,25 +32,32 @@ export const ContactPage: React.FC = () => {
       ).matches;
 
       if (prefersReducedMotion) {
-        gsap.set('.contact-reveal', { opacity: 1, y: 0, clearProps: 'all' });
+        gsap.set(['.contact-reveal', '.contact-portrait'], { opacity: 1, y: 0, scale: 1, clearProps: 'all' });
         return;
       }
 
       gsap.set('.contact-headline-word', { yPercent: 110, opacity: 0 });
       gsap.set('.contact-reveal', { opacity: 0, y: 28 });
+      gsap.set('.contact-portrait', { opacity: 0, scale: 1.04 });
 
       const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
-      tl.to('.contact-headline-word', {
-        yPercent: 0,
-        opacity: 1,
-        duration: 0.9,
-        stagger: 0.07,
-        delay: 0.1,
-      }).to(
-        '.contact-reveal',
-        { opacity: 1, y: 0, duration: 0.65, stagger: 0.08 },
-        '-=0.5'
-      );
+      tl.to('.contact-portrait', { opacity: 1, scale: 1, duration: 1.2, ease: 'power3.out' }, 0)
+        .to(
+          '.contact-headline-word',
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.9,
+            stagger: 0.07,
+            delay: 0.1,
+          },
+          0
+        )
+        .to(
+          '.contact-reveal',
+          { opacity: 1, y: 0, duration: 0.65, stagger: 0.08 },
+          '-=0.5'
+        );
     },
     { scope: containerRef }
   );
@@ -58,10 +66,50 @@ export const ContactPage: React.FC = () => {
     <div ref={containerRef} className="bg-black text-text-primary min-h-screen">
 
       {/* ═══════════════════════════════════════════════════════════════════════
-          HERO — Oversized headline
+          HERO — Oversized headline + editorial portrait
           ═══════════════════════════════════════════════════════════════════════ */}
-      <section className="pt-36 pb-20 border-b border-white/10">
-        <div className="site-container">
+      <section className="relative pt-36 pb-20 border-b border-white/10 overflow-hidden">
+        {/* Background portrait layer — right-aligned, fades into pure black */}
+        {profileData.contactPhotoPath && (
+          <div
+            className="contact-portrait absolute inset-0 pointer-events-none select-none"
+            aria-hidden="true"
+          >
+            <img
+              src={profileData.contactPhotoPath}
+              alt={`${profileData.fullName} — ${profileData.roleTitle}`}
+              className="absolute right-0 top-0 h-full w-auto max-w-[85%] sm:max-w-[65%] lg:max-w-[55%] object-cover object-top opacity-75 sm:opacity-90"
+              loading="eager"
+            />
+            {/* Left gradient — text readability */}
+            <div
+              className="absolute inset-y-0 left-0 w-full"
+              style={{
+                background:
+                  'linear-gradient(to right, #000000 32%, rgba(0,0,0,0.82) 58%, rgba(0,0,0,0.20) 85%, transparent 100%)',
+              }}
+            />
+            {/* Bottom fade */}
+            <div
+              className="absolute inset-x-0 bottom-0"
+              style={{
+                height: '12rem',
+                background:
+                  'linear-gradient(to top, #000000 15%, rgba(0,0,0,0.55) 55%, transparent 100%)',
+              }}
+            />
+            {/* Top fade under nav */}
+            <div
+              className="absolute inset-x-0 top-0"
+              style={{
+                height: '8rem',
+                background: 'linear-gradient(to bottom, rgba(0,0,0,0.75) 0%, transparent 100%)',
+              }}
+            />
+          </div>
+        )}
+
+        <div className="relative z-10 site-container">
           {/* Availability badge */}
           <div className="contact-reveal flex items-center gap-2.5 mb-10">
             <span className="relative flex h-2 w-2">
@@ -187,6 +235,19 @@ export const ContactPage: React.FC = () => {
               </p>
             </div>
 
+            {/* Social Profiles */}
+            <div className="contact-reveal group border border-white/10 bg-[#080808] p-8 hover:border-accent/40 transition-all duration-300 md:col-span-2 lg:col-span-1">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-8 h-8 border border-accent/30 bg-accent/10 flex items-center justify-center">
+                  <span className="text-accent text-xs font-bold">↗</span>
+                </div>
+                <span className="text-[11px] font-bold tracking-widest uppercase text-text-muted">
+                  Social Profiles
+                </span>
+              </div>
+              <SocialLinks size="lg" showLabels className="flex-col items-start gap-4" />
+            </div>
+
           </div>
         </div>
       </section>
@@ -228,8 +289,10 @@ export const ContactPage: React.FC = () => {
               {profileData.cvFilePath && (
                 <a
                   href={profileData.cvFilePath}
-                  download
-                  className="inline-flex items-center gap-2 border border-white/20 bg-transparent text-xs font-semibold tracking-widest uppercase text-text-primary hover:border-white/40 hover:bg-white/5 transition-all duration-250"
+                  download="Ayshan_Musfik_Graphic_Designer.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 border border-white/20 bg-transparent text-xs font-semibold tracking-widest uppercase text-text-primary hover:border-accent hover:text-accent hover:bg-accent/5 transition-all duration-250"
                   style={{ padding: '0.85rem 2rem' }}
                   aria-label="Download CV PDF"
                 >

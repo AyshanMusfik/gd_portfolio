@@ -1,6 +1,8 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { Project } from '../../types/project';
+import { siteConfig } from '../../data/siteConfig';
 
 interface CheckerboardGalleryProps {
   readonly projects: readonly Project[];
@@ -187,14 +189,14 @@ export const CheckerboardGallery: React.FC<CheckerboardGalleryProps> = ({
                 ) : (
                   /* Project 02, 04, 06: Top is TYPOGRAPHY PANEL */
                   <div
-                    className={`relative w-full h-full p-8 flex flex-col justify-between transition-colors duration-300 ${
+                    className={`relative w-full h-full p-8 flex flex-col justify-between transition-colors duration-300 overflow-hidden ${
                       isHovered ? 'bg-[#060606]' : 'bg-black'
                     }`}
                   >
                     {/* Top gradient for navbar clarity */}
                     <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/80 to-transparent pointer-events-none" />
 
-                    {/* Top-Left: Number + Underline (as in reference image) */}
+                    {/* Top-Left: Number + Underline */}
                     <div className="relative z-10 pt-16 lg:pt-20">
                       <span className="font-display text-xl lg:text-2xl font-bold tracking-tight text-white block">
                         {numberDisplay}
@@ -206,18 +208,19 @@ export const CheckerboardGallery: React.FC<CheckerboardGalleryProps> = ({
                       />
                     </div>
 
-                    {/* Center / Right: Vertical Title & Category (Reading Upwards) */}
+                    {/* Bottom-Right: Vertical Title reading upwards — anchored to bottom edge */}
                     <div
-                      className="absolute right-8 bottom-8 flex items-baseline gap-3"
+                      className="absolute right-6 bottom-6 flex items-baseline gap-3 max-h-[75%]"
                       style={{
                         writingMode: 'vertical-rl',
                         transform: 'rotate(180deg)',
                       }}
                     >
                       <h2
-                        className={`font-display text-3xl lg:text-4xl font-bold tracking-tight uppercase whitespace-nowrap transition-colors duration-300 ${
+                        className={`font-display text-2xl lg:text-3xl font-bold tracking-tight uppercase whitespace-nowrap overflow-hidden transition-colors duration-300 ${
                           isHovered ? 'text-accent' : 'text-white'
                         }`}
+                        style={{ maxHeight: '90%' }}
                       >
                         {project.title}
                       </h2>
@@ -239,7 +242,7 @@ export const CheckerboardGallery: React.FC<CheckerboardGalleryProps> = ({
                 {!isEven ? (
                   /* Project 01, 03, 05: Bottom is TYPOGRAPHY PANEL */
                   <div
-                    className={`relative w-full h-full p-8 flex flex-col justify-between transition-colors duration-300 ${
+                    className={`relative w-full h-full p-8 flex flex-col justify-between transition-colors duration-300 overflow-hidden ${
                       isHovered ? 'bg-[#060606]' : 'bg-black'
                     }`}
                   >
@@ -255,18 +258,19 @@ export const CheckerboardGallery: React.FC<CheckerboardGalleryProps> = ({
                       />
                     </div>
 
-                    {/* Center / Right: Vertical Title & Category (Reading Upwards) */}
+                    {/* Bottom-Right: Vertical Title anchored to bottom, clipped within panel */}
                     <div
-                      className="absolute right-8 bottom-16 lg:bottom-20 flex items-baseline gap-3"
+                      className="absolute right-6 bottom-16 lg:bottom-20 flex items-baseline gap-3 max-h-[75%]"
                       style={{
                         writingMode: 'vertical-rl',
                         transform: 'rotate(180deg)',
                       }}
                     >
                       <h2
-                        className={`font-display text-3xl lg:text-4xl font-bold tracking-tight uppercase whitespace-nowrap transition-colors duration-300 ${
+                        className={`font-display text-2xl lg:text-3xl font-bold tracking-tight uppercase whitespace-nowrap overflow-hidden transition-colors duration-300 ${
                           isHovered ? 'text-accent' : 'text-white'
                         }`}
+                        style={{ maxHeight: '90%' }}
                       >
                         {project.title}
                       </h2>
@@ -362,13 +366,13 @@ export const CheckerboardGallery: React.FC<CheckerboardGalleryProps> = ({
       <footer className="hidden md:flex fixed bottom-0 left-0 right-0 z-30 pointer-events-none items-end justify-between px-8 py-5">
         {/* Bottom-Left: Get in Touch / Back Home */}
         <div className="pointer-events-auto flex items-center gap-4 text-xs font-semibold tracking-widest uppercase text-text-muted">
-          <a
-            href="/#contact"
+          <Link
+            to="/contact"
             className="group flex items-center gap-1.5 text-text-secondary hover:text-accent transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
             <span>Get in touch</span>
-          </a>
+          </Link>
         </div>
 
         {/* Center: Scroll Drag Hint & Minimal Progress Bar */}
@@ -412,7 +416,7 @@ export const CheckerboardGallery: React.FC<CheckerboardGalleryProps> = ({
           </span>
           <span className="text-white/20">•</span>
           <span className="text-[11px] text-text-muted hidden lg:inline">
-            STUDIO GD
+            {siteConfig.wordmark}
           </span>
         </div>
       </footer>

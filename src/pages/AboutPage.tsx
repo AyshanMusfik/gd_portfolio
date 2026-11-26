@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { profileData } from '../data/profile';
+import { SocialLinks } from '../components/ui/SocialLinks';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -571,6 +572,11 @@ export const AboutPage: React.FC = () => {
               <Phone size={13} className="text-accent" />
               <span>{profileData.phone}</span>
             </a>
+          </div>
+
+          {/* Social icons */}
+          <div className="about-reveal flex justify-center pt-2">
+            <SocialLinks size="lg" showLabels />
           </div>
         </div>
       </section>

@@ -10,9 +10,13 @@
 // ─── Social Links ─────────────────────────────────────────────────────────────
 export interface SocialLink {
   readonly platform: string;
+  /** Lowercase slug used to pick the right icon — 'linkedin' | 'instagram' | 'github' */
+  readonly iconSlug: 'linkedin' | 'instagram' | 'github';
   readonly url: string;
   readonly handle?: string;
   readonly ariaLabel: string;
+  /** Priority order: lower number = shown first */
+  readonly priority: number;
 }
 
 // ─── Availability ─────────────────────────────────────────────────────────────
@@ -80,6 +84,7 @@ export interface ProfileData {
   readonly bioHeadline: string;
   readonly bioIntro: string;
   readonly profilePhotoPath: string;
+  readonly contactPhotoPath: string;
   readonly socialLinks: readonly SocialLink[];
   readonly experience: readonly ExperienceItem[];
   readonly education: readonly EducationItem[];
@@ -115,16 +120,34 @@ export const profileData: ProfileData = {
 
   // Actual profile photo — uploaded to public/assets/images/profile/
   profilePhotoPath: '/assets/images/profile/portrait.jpg',
+  contactPhotoPath: '/assets/images/profile/me3.jpeg',
 
-  // Social links — only verified, real profiles
-  // LinkedIn: add URL when profile is confirmed
+  // Social links — verified real profiles. Priority 1 = LinkedIn (recruitment first).
   socialLinks: [
-    // {
-    //   platform: 'LinkedIn',
-    //   url: 'https://linkedin.com/in/ayshanmusfik',
-    //   handle: 'Ayshan Musfik',
-    //   ariaLabel: 'Connect with Ayshan Musfik on LinkedIn',
-    // },
+    {
+      platform: 'LinkedIn',
+      iconSlug: 'linkedin',
+      url: 'https://www.linkedin.com/in/ayshan-musfik-876b78296/',
+      handle: 'Ayshan Musfik',
+      ariaLabel: 'Connect with Ayshan Musfik on LinkedIn',
+      priority: 1,
+    },
+    {
+      platform: 'Instagram',
+      iconSlug: 'instagram',
+      url: 'https://www.instagram.com/ayshan_musfik/',
+      handle: '@ayshan_musfik',
+      ariaLabel: 'Follow Ayshan Musfik on Instagram',
+      priority: 2,
+    },
+    {
+      platform: 'GitHub',
+      iconSlug: 'github',
+      url: 'https://github.com/AyshanMusfik',
+      handle: 'AyshanMusfik',
+      ariaLabel: 'View Ayshan Musfik on GitHub',
+      priority: 3,
+    },
   ],
 
   // ─── Professional Experience ───────────────────────────────────────────────

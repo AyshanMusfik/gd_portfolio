@@ -56,7 +56,7 @@ gd_portfolio/
 │   │   ├── animations/           # GSAP transition wrappers, reveal effects
 │   │   └── portfolio/            # CheckerboardGallery, ProjectDetailModal, Lightbox
 │   ├── sections/                 # Modular home sections (Hero, Featured, About, Contact)
-│   ├── pages/                    # Route views (HomePage, WorkPage, ProjectDetailPage, NotFoundPage)
+│   ├── pages/                    # Route views (HomePage, WorkPage, ProjectDetailPage, AboutPage, ContactPage, NotFoundPage)
 │   ├── data/                     # Centralized content (profile.ts, projects.ts, navigation.ts, siteConfig.ts)
 │   ├── hooks/                    # Reusable React hooks (useSmoothScroll, useMediaQuery, useReducedMotion)
 │   ├── types/                    # Shared TypeScript interfaces & types
@@ -226,3 +226,61 @@ These are defined in `src/styles/index.css` (not Tailwind config):
 - `.animate-fadeIn` — used by `ProjectDetailModal` and `Lightbox` entrance
 - `.animate-zoomIn` — used by `Lightbox` image swap
 - `.no-scrollbar` — used by `CheckerboardGallery` horizontal scroll track
+
+---
+
+## 11. Personalization, About & Contact Pages (Task 05 — Completed)
+
+### Single Source of Truth (`src/data/profile.ts`)
+All personal branding, contact info, experience, education, skills, software tools, strengths, languages, and CV path are centralized in `src/data/profile.ts` (`profileData`).
+- **Wordmark**: `AYSHAN.` (configured in `siteConfig.ts` and `profile.ts`)
+- **Profile Photo**: `/assets/images/profile/portrait.jpg`
+- **CV Document**: `/assets/documents/Ayshan_Musfik_Graphic_Designer.pdf` (wired to `cvFilePath`; conditional Download CV buttons on `/about` and `/contact`)
+- **Social Links**: `socialLinks` array in `profile.ts` is populated with verified profiles (LinkedIn, Instagram, GitHub). See Section 12 for management rules.
+
+### Pages & Routes
+| Route | Component | Highlights |
+|---|---|---|
+| `/about` | `src/pages/AboutPage.tsx` | Oversized headline ("I TURN IDEAS INTO VISUAL EXPERIENCES."), portrait composition, GSAP ScrollTrigger reveals, Creative Skills grid, Design Tools (Photoshop, Illustrator, Canva), Experience timeline (primary design roles vs additional experience), Education, Strengths, Languages, and CTA with CV download. |
+| `/contact` | `src/pages/ContactPage.tsx` | Oversized headline ("LET'S CREATE SOMETHING GREAT."), clickable email with copy-to-clipboard interaction, clickable phone, location (Kantale, Sri Lanka), availability indicator, direct email CTA, and conditional CV download. |
+
+### Navigation Mapping
+- `Home` → `/`
+- `Work` → `/work`
+- `About` / `ABOUT ME` → `/about`
+- `Contact` / `Let's Talk` → `/contact`
+
+---
+
+## 12. Social Profile Management
+
+### Adding or Updating Social Links
+All social profile URLs are stored in `src/data/profile.ts` → `profileData.socialLinks[]`.
+
+**To add a new platform:**
+1. Add a new entry to `socialLinks` in `src/data/profile.ts` with:
+   - `platform`: display name (e.g. `'LinkedIn'`)
+   - `iconSlug`: must match a key in `iconMap` in `src/components/ui/SocialLinks.tsx`
+   - `url`: verified, real profile URL only — never placeholder URLs
+   - `handle`: username or display name shown in tooltip
+   - `ariaLabel`: accessible description
+   - `priority`: lower = shown first (`1` = LinkedIn, `2` = Instagram, `3` = GitHub)
+2. Add the corresponding SVG icon component to `src/components/ui/SocialLinks.tsx` → `iconMap` (if adding a new platform).
+3. Run `npx tsc --noEmit`, `npm run lint`, and `npm run build` to verify.
+
+**Current verified profiles:**
+| Platform  | URL | Priority |
+|-----------|-----|----------|
+| LinkedIn  | `https://www.linkedin.com/in/ayshan-musfik-876b78296/` | 1 |
+| Instagram | `https://www.instagram.com/ayshan_musfik/` | 2 |
+| GitHub    | `https://github.com/AyshanMusfik` | 3 |
+
+**Rule:** Never add unverified or placeholder social links. Leave `socialLinks: []` if no verified URL exists.
+
+### Where Social Icons Appear
+| Location | Component | Props Used |
+|----------|-----------|------------|
+| Footer | `src/components/layout/Footer.tsx` | `<SocialLinks size="md" />` |
+| Mobile nav | `src/components/layout/Navbar.tsx` | `<SocialLinks size="sm" />` |
+| About page CTA | `src/pages/AboutPage.tsx` | `<SocialLinks size="lg" showLabels />` |
+| Contact page card | `src/pages/ContactPage.tsx` | `<SocialLinks size="lg" showLabels className="flex-col items-start gap-4" />` |
