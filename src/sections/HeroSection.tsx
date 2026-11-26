@@ -69,27 +69,38 @@ export const HeroSection: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // intentionally runs once on mount
 
-  // ── First-interaction: enable sound if user wants it ─────────────────────
+  // ── First-interaction: automatically enable sound when browser blocked autoplay ──
+  // Fires on ANY user gesture anywhere on the page (click, tap, or keydown).
+  // Does NOT require the sound button to be clicked.
+  // Once sound is enabled or user has manually muted, the listeners are removed.
   useEffect(() => {
     if (audioState !== 'blocked') return;
 
-    const handleInteraction = () => {
+    const enableSound = () => {
       const video = videoRef.current;
       if (!video) return;
-      if (video.paused || video.ended) {
-        // Video already ended before user interacted — no audio to restore
-        setAudioState('off');
-        return;
-      }
+      // Always unmute — even if video has ended, so replay plays with sound
       video.muted = false;
       setAudioState('on');
     };
 
-    document.addEventListener('click', handleInteraction, { once: true });
-    document.addEventListener('keydown', handleInteraction, { once: true });
+    const handleAndCleanup = () => {
+      enableSound();
+      // Remove all three listeners as soon as any one fires
+      document.removeEventListener('click',      handleAndCleanup);
+      document.removeEventListener('touchstart', handleAndCleanup);
+      document.removeEventListener('keydown',    handleAndCleanup);
+    };
+
+    document.addEventListener('click',      handleAndCleanup, { passive: true });
+    document.addEventListener('touchstart', handleAndCleanup, { passive: true });
+    document.addEventListener('keydown',    handleAndCleanup);
+
+    // Effect teardown: remove listeners if audioState changes before first gesture
     return () => {
-      document.removeEventListener('click', handleInteraction);
-      document.removeEventListener('keydown', handleInteraction);
+      document.removeEventListener('click',      handleAndCleanup);
+      document.removeEventListener('touchstart', handleAndCleanup);
+      document.removeEventListener('keydown',    handleAndCleanup);
     };
   }, [audioState]);
 
