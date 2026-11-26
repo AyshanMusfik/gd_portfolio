@@ -165,26 +165,25 @@ export const HeroSection: React.FC = () => {
             playsInline
             muted={isMuted}
             preload="auto"
-            poster={heroMedia.posterFallbackWebp}
+            poster={heroMedia.posterFallbackPng || undefined}
             onEnded={handleVideoEnded}
             onError={handleVideoError}
           >
-            <source src={heroMedia.desktopVideoWebm} type="video/webm" />
+            {/* WebM source: add hero-desktop.webm to /assets/videos/ to enable (VP9, ~40% smaller) */}
+            {heroMedia.desktopVideoWebm && (
+              <source src={heroMedia.desktopVideoWebm} type="video/webm" />
+            )}
             <source src={heroMedia.desktopVideoMp4} type="video/mp4" />
           </video>
         ) : (
           /* Graceful Editorial Fallback if video files are still being uploaded */
           <div className="relative w-full h-full md:w-[60%] flex items-center justify-center opacity-80">
             <img
-              src={heroMedia.posterFallbackWebp}
+              src={heroMedia.posterFallbackPng}
               alt=""
               onError={(e) => {
                 const target = e.currentTarget;
-                if (!target.src.endsWith(heroMedia.posterFallbackPng)) {
-                  target.src = heroMedia.posterFallbackPng;
-                } else {
-                  target.style.display = 'none';
-                }
+                target.style.display = 'none';
               }}
               className="w-full h-full object-cover object-right"
             />

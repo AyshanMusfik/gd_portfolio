@@ -1,13 +1,23 @@
 export interface HeroMediaConfig {
-  /** Configurable path to desktop WebM hero video (preferred) */
+  /**
+   * Optional WebM source for the hero video (VP9 codec — ~40% smaller than MP4).
+   * Set to empty string '' when no .webm file is available.
+   * To add: encode hero-desktop.webm and place in /assets/videos/, then set this path.
+   */
   readonly desktopVideoWebm: string;
-  /** Configurable path to desktop MP4 hero video */
+  /** Path to MP4 hero video (H.264) — primary source */
   readonly desktopVideoMp4: string;
-  /** Configurable path to static PNG poster fallback */
+  /** Path to static PNG poster image shown while video loads */
   readonly posterFallbackPng: string;
-  /** Configurable path to static WebP poster fallback */
+  /**
+   * Optional WebP poster (smaller file size). Set to '' when unavailable.
+   * To add: convert hero-poster.png to .webp and place in /assets/images/profile/.
+   */
   readonly posterFallbackWebp: string;
-  /** Configurable path to mobile-optimized fallback image/poster */
+  /**
+   * Mobile fallback image. Set to posterFallbackPng when no separate mobile image exists.
+   * To add: create hero-mobile.webp (portrait crop) in /assets/images/profile/.
+   */
   readonly mobileFallback: string;
   /** Playback settings */
   readonly settings: {
@@ -61,11 +71,15 @@ export const siteConfig: SiteConfig = {
   siteUrl: 'https://gd-portfolio.onrender.com',
   author: '[Designer Name]',
   heroMedia: {
-    desktopVideoWebm: '/assets/videos/hero-desktop.webm',
+    // WebM not yet available. To add: encode hero-desktop.webm (VP9) and place in /assets/videos/.
+    desktopVideoWebm: '',
     desktopVideoMp4: '/assets/videos/hero-desktop.mp4',
     posterFallbackPng: '/assets/images/profile/hero-poster.png',
-    posterFallbackWebp: '/assets/images/profile/hero-poster.webp',
-    mobileFallback: '/assets/images/profile/hero-mobile.webp',
+    // WebP poster not yet available. To add: convert hero-poster.png to .webp.
+    posterFallbackWebp: '',
+    // No separate mobile image. Reusing poster as mobile fallback.
+    // To add: create hero-mobile.webp (portrait crop) in /assets/images/profile/.
+    mobileFallback: '/assets/images/profile/hero-poster.png',
     settings: {
       autoplay: true,
       muted: true,
