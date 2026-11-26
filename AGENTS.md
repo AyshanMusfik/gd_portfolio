@@ -102,16 +102,26 @@ gd_portfolio/
 ---
 
 ## 7. Cinematic Hero Video Handling
-- Assets paths are defined in `src/data/siteConfig.ts`:
-  - `desktopVideoMp4`: `/assets/videos/hero-desktop.mp4`
-  - `desktopVideoWebm`: `/assets/videos/hero-desktop.webm`
-  - `posterFallback`: `/assets/images/profile/hero-poster.webp`
-  - `mobileFallback`: `/assets/images/profile/hero-mobile.webp`
+- Asset paths are defined in `src/data/siteConfig.ts` → `heroMedia`:
+  - `desktopVideoMp4`: `/assets/videos/hero-desktop.mp4` ✅ (uploaded)
+  - `desktopVideoWebm`: `''` (not yet available — set path to re-enable WebM source)
+  - `posterFallbackPng`: `/assets/images/profile/hero-poster.png` ✅ (uploaded)
+  - `mobileFallback`: `/assets/images/profile/hero-poster.png` (reuses poster until hero-mobile.webp is added)
+- **Video element**: `absolute inset-0 w-full h-full`, `object-fit: contain`, `object-position: center right`.
+  - Preserves original 16:9 composition with no cropping.
+  - Black letterbox areas blend naturally into `#000000` page background.
+  - Do NOT set `object-fit: cover` — this aggressively crops the character.
+  - Do NOT use `width: 60%` or similar column constraints on the video element.
+- **Sound system**: 3-state (`on` / `off` / `blocked`).
+  - Default preference: ON (first visit). Stored in `localStorage` key `hero_sound_preference`.
+  - Autoplay: attempts unmuted → falls back to muted silently.
+  - `blocked` state shows "ENABLE SOUND" — resolved on first user interaction (click/key).
 - The hero video must:
-  - Play inline with `playsInline` and `muted`.
-  - Play entrance once and hold the final video frame.
-  - Gracefully display poster fallbacks when video assets are missing or loading.
-  - Provide an optional, accessible audio unmute toggle if requested.
+  - Play inline with `playsInline`.
+  - Play entrance once and hold the final video frame (`onEnded` → pause).
+  - Gracefully display poster fallback when video is unavailable.
+  - Provide accessible sound toggle and replay controls.
+- **Global CSS**: `video.absolute { height: 100%; max-width: none; }` overrides the default `height: auto` reset for the full-bleed hero video element.
 
 ---
 

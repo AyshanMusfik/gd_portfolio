@@ -58,10 +58,22 @@
 ### B. HeroSection
 - **5-Layer Architecture**:
   1. *Layer 1*: Pitch black canvas (`#000000`).
-  2. *Layer 2*: Cinematic character video (`hero-desktop.webm` / `hero-desktop.mp4`), positioned predominantly on the right on desktop, with graceful poster fallback.
-  3. *Layer 3*: Contrast gradient vignettes (left-to-right on desktop, top-to-bottom on mobile) protecting text legibility.
-  4. *Layer 4*: Availability indicator with pinging accent dot, oversized headline revealed line-by-line via overflow hidden masks, supporting copy, and dual CTAs.
-  5. *Layer 5*: Interactive bottom controls (bouncing scroll indicator, replay entrance button, sound toggle with 3-bar soundwave indicator).
+  2. *Layer 2*: Full-width cinematic character video — `absolute inset-0 w-full h-full`, `object-fit: contain`, `object-position: center right`. Preserves original 16:9 composition. Black letterbox edges blend naturally into the page background. No `width` column constraint — the full viewport width is used.
+  3. *Layer 3*: Minimal directional vignettes. Desktop: left-side gradient (58% wide, `#000 → transparent`) protecting typography without darkening the right-side character. Bottom & top fades for natural blending. Mobile: moderate top-to-bottom overlay. All vignettes are `z-10` within the absolute layer.
+  4. *Layer 4*: Flex-column layout (`z-20`). Navbar spacer → `flex-1 justify-center` content column → shrink-0 bottom controls. Max content width `max-w-xl lg:max-w-2xl`. Typography uses `clamp()` inline styles for tight viewport control.
+  5. *Layer 5*: Bottom controls strip with `clamp` padding. Left: bouncing scroll dot + label. Right: Replay button + 3-state Sound toggle.
+
+- **Section height**: `height: 100svh` (not `min-height`) with `minHeight: 580px` floor. Guarantees all controls fit at 1280×720 without scroll.
+
+- **Primary CTA**: Inline `backgroundColor: '#C6FF00', color: '#000000'` — cannot be overridden by Tailwind class resolution conflicts. `ArrowUpRight` icon (diagonal). GSAP sets `opacity: 0` explicitly before animating in to prevent FOUC.
+
+- **Sound System** (3-state):
+  - `'on'` — video unmuted, waveform animated, button shows "SOUND ON" in accent colour.
+  - `'off'` — video muted, button shows "SOUND OFF".
+  - `'blocked'` — user wants sound but browser blocked unmuted autoplay; button shows "ENABLE SOUND"; resolved on first user click/keydown.
+  - Preference persisted in `localStorage` under key `hero_sound_preference`. First visit defaults to `'on'`.
+  - Autoplay strategy: attempt unmuted → fall back to muted silently.
+  - First-interaction listener (once, passive) enables audio without restarting video.
 
 ### C. Services Marquee
 - Horizontal marquee immediately below hero with thin `border-y border-white/10`.
