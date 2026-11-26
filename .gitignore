@@ -36,3 +36,10 @@ Thumbs.db
 *.tmp
 *.bak
 *.cache
+
+# Double-extension upload artifacts (Windows upload quirk)
+# Normalized copies (hero-poster.png, portrait.jpg) are tracked instead
+*.png.png
+*.jpg.jpeg
+*.jpeg.jpg
+*.webp.webp
