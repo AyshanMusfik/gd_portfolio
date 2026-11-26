@@ -8,28 +8,9 @@ import { siteConfig } from '../data/siteConfig';
 // Register GSAP plugins
 gsap.registerPlugin(useGSAP);
 
-// ─── Sound preference persistence ────────────────────────────────────────────
-const SOUND_PREF_KEY = 'hero_sound_preference';
-
-function getSavedSoundPref(): boolean {
-  try {
-    const saved = localStorage.getItem(SOUND_PREF_KEY);
-    // First-time visitor → default ON; returning visitor with saved 'off' → OFF
-    return saved === null ? true : saved === 'on';
-  } catch {
-    return true; // localStorage unavailable — default ON
-  }
-}
-
-function saveSoundPref(on: boolean): void {
-  try {
-    localStorage.setItem(SOUND_PREF_KEY, on ? 'on' : 'off');
-  } catch {
-    // silent fail
-  }
-}
-
 // ─── Audio state ──────────────────────────────────────────────────────────────
+// Sound always initialises ON every page load — no localStorage persistence.
+// Users can mute/unmute within a session; preference resets on reload by design.
 // 'on'      — audio actually playing unmuted
 // 'off'     — user explicitly muted
 // 'blocked' — user wants sound but browser blocked unmuted autoplay → show ENABLE SOUND
@@ -41,7 +22,8 @@ export const HeroSection: React.FC = () => {
 
   const [videoHasEnded, setVideoHasEnded] = useState(false);
   const [videoAvailable, setVideoAvailable] = useState(true);
-  const [userWantsSound] = useState<boolean>(getSavedSoundPref);
+  // Always start with sound ON — no saved preference read on load
+  const [userWantsSound, setUserWantsSound] = useState(true);
   const [audioState, setAudioState] = useState<AudioState>('blocked');
 
   const { heroContent, heroMedia } = siteConfig;
@@ -117,15 +99,16 @@ export const HeroSection: React.FC = () => {
     if (!video) return;
 
     if (audioState === 'on') {
+      // User mutes for this session — do NOT persist across reloads
       video.muted = true;
       setAudioState('off');
-      saveSoundPref(false);
+      setUserWantsSound(false);
     } else {
-      // 'off' or 'blocked' → user wants to enable
+      // 'off' or 'blocked' → user wants to enable sound this session
       video.muted = false;
-      saveSoundPref(true);
+      setUserWantsSound(true);
       if (video.paused || video.ended) {
-        setAudioState('off'); // no active audio
+        setAudioState('off'); // no active audio if video has stopped
       } else {
         setAudioState('on');
       }
