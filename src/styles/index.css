@@ -86,6 +86,31 @@ video.absolute {
   max-width: none;
 }
 
+/* ==========================================================================
+   HERO MEDIA — RESPONSIVE OBJECT-FIT & POSITIONING
+   .hero-media applies to both <video> and poster <img> in HeroSection.
+   Mobile:  object-fit: cover so the character fills the tall portrait frame
+            prominently — no tiny letterboxed strip.
+   Desktop: object-fit: contain preserves the full 16:9 composition with the
+            character on the right and black letterbox edges blending into bg.
+   ========================================================================== */
+
+/* Mobile default: cover + position character face into frame */
+.hero-media {
+  object-fit: cover;
+  /* 60% horizontal = shift slightly right so character body is centred;
+     20% vertical  = keep face/upper body in frame rather than cropping to mid */
+  object-position: 62% 18%;
+}
+
+/* Desktop (≥768px): revert to contain so full 16:9 composition is preserved */
+@media (min-width: 768px) {
+  .hero-media {
+    object-fit: contain;
+    object-position: center right;
+  }
+}
+
 /* Accessible focus visible rings */
 :focus-visible {
   outline: 2px solid var(--accent-color);

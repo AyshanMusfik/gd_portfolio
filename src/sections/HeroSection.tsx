@@ -210,11 +210,7 @@ export const HeroSection: React.FC = () => {
         {videoAvailable ? (
           <video
             ref={videoRef}
-            className="absolute inset-0 w-full h-full"
-            style={{
-              objectFit: 'contain',
-              objectPosition: 'center right',
-            }}
+            className="hero-media absolute inset-0 w-full h-full"
             playsInline
             preload="auto"
             poster={heroMedia.posterFallbackPng || undefined}
@@ -230,8 +226,7 @@ export const HeroSection: React.FC = () => {
           <img
             src={heroMedia.posterFallbackPng}
             alt=""
-            className="absolute inset-0 w-full h-full"
-            style={{ objectFit: 'contain', objectPosition: 'center right' }}
+            className="hero-media absolute inset-0 w-full h-full"
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
           />
         )}
