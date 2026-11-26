@@ -284,3 +284,72 @@ All social profile URLs are stored in `src/data/profile.ts` → `profileData.soc
 | Mobile nav | `src/components/layout/Navbar.tsx` | `<SocialLinks size="sm" />` |
 | About page CTA | `src/pages/AboutPage.tsx` | `<SocialLinks size="lg" showLabels />` |
 | Contact page card | `src/pages/ContactPage.tsx` | `<SocialLinks size="lg" showLabels className="flex-col items-start gap-4" />` |
+
+
+---
+
+## 13. Deployment Architecture (Render Static Site)
+
+### Platform
+- **Host**: [Render](https://render.com) — Static Site service
+- **Repository**: `https://github.com/AyshanMusfik/gd_portfolio.git`
+- **Branch**: `main`
+- **Configuration file**: `render.yaml` (Infrastructure-as-Code)
+
+### Render Configuration (`render.yaml`)
+```yaml
+services:
+  - type: web
+    name: gd-portfolio
+    env: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html   # SPA fallback — enables React Router direct URL access
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+```
+
+> [!IMPORTANT]
+> The `routes` rewrite `/* → /index.html` is **required** for React Router. Without it, direct navigation to `/work`, `/about`, `/contact` or page refreshes return a 404 on Render.
+
+### Build & Deployment Rules
+- **Build command**: `npm ci && npm run build` — always uses locked dependencies from `package-lock.json`
+- **Publish directory**: `dist` — Vite output, excluded from Git via `.gitignore`
+- **Node version**: inherits from Render's default; no `.node-version` file needed for current stack
+- **Do NOT** commit the `dist/` folder — Render builds it on every deploy
+
+### Asset Rules for Linux/Production
+- **TIF source files excluded** via `.gitignore` (`*.tif`, `*.tiff`, `*.TIF`, `*.TIFF`) — web JPG conversions are committed
+- **File paths are case-sensitive on Linux** — all `src` / `url` paths in `projects.ts`, `profile.ts`, and `siteConfig.ts` must exactly match the filename casing on disk
+- **Hero video**: `hero-desktop.mp4` — 3.11 MB — well within GitHub's 100 MB file limit ✅
+- **Double-extension artifacts** (e.g. `portrait.jpg.jpeg`) are excluded via `.gitignore`
+
+### Git Workflow
+| Step | Command |
+|------|---------|
+| Check status | `git status -s` |
+| Stage all | `git add -A` |
+| Commit | `git commit -m "feat: <description>"` |
+| Push | `git push origin main` |
+
+> [!CAUTION]
+> Never `git push --force` on `main`. Never commit `node_modules/`, `dist/`, `.env`, or TIF files.
+
+### Verification Before Every Push
+```powershell
+npx tsc --noEmit   # Must exit 0
+npm run lint       # Must exit 0
+npm run build      # Must exit 0 — produces clean dist/
+git status -s      # Must be empty (or only intentional changes)
+```
+
+### Deployment Status
+| Date | Commit | Status |
+|------|--------|--------|
+| 2026-11-26 | `c20fdd7` | ✅ Pushed to `origin/main` — awaiting Render deploy trigger |
+

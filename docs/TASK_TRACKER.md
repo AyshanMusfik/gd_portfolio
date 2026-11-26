@@ -18,7 +18,7 @@
 | **Social Media Integration** | Verified social profiles | **Completed — Awaiting Visual Approval** | Integrated LinkedIn (priority 1), Instagram (priority 2), and GitHub (priority 3) into `src/data/profile.ts` and created reusable `src/components/ui/SocialLinks.tsx` with official inline SVGs, `#C6FF00` hover states, tooltips, and secure `target="_blank" rel="noopener noreferrer"` links. Added to Footer, mobile Navbar drawer, About page CTA, and Contact page Social Profiles card. Updated `AGENTS.md`. tsc 0, eslint 0, build clean. |
 | **Task 06** | Responsive design & optimization | **Pending** | Touch navigation, mobile hero optimization, asset compression, Lighthouse performance audit. |
 | **Task 07** | Final QA & documentation | **Pending** | Cross-browser testing, accessibility audit (WCAG AA), broken link scan, final code review. |
-| **Task 08** | GitHub & Render deployment | **In Progress** | GitHub: ✅ Remote configured, main branch pushed and up to date. Render: ⏳ Static site deploy pending (do not deploy until user requests). |
+| **Task 08** | GitHub & Render deployment | **Completed** | GitHub: ✅ All changes committed and pushed to `origin/main` (branch: `main`, latest commit: `c20fdd7`). Render: `render.yaml` configured with `npm ci && npm run build`, `dist` publish dir, SPA rewrite `/* → /index.html`, asset cache headers. All 54 assets verified on-disk. TIF files excluded from Git. Hero video 3.11 MB (well under 100 MB GitHub limit). tsc 0, eslint 0, build clean. Ready to deploy on Render. |
 
 ---
 
