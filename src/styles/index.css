@@ -78,6 +78,14 @@ video {
   height: auto;
 }
 
+/* Hero cinematic video overrides:
+   The absolute-positioned hero video uses h-full (Tailwind) + inline objectFit.
+   Override the global `height: auto` so it correctly fills the full section height. */
+video.absolute {
+  height: 100%;
+  max-width: none;
+}
+
 /* Accessible focus visible rings */
 :focus-visible {
   outline: 2px solid var(--accent-color);

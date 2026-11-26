@@ -1,6 +1,6 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { ArrowUpRight, RotateCcw, Volume2, VolumeX, Radio } from 'lucide-react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { siteConfig } from '../data/siteConfig';
@@ -8,57 +8,148 @@ import { siteConfig } from '../data/siteConfig';
 // Register GSAP plugins
 gsap.registerPlugin(useGSAP);
 
+// ─── Sound preference persistence ────────────────────────────────────────────
+const SOUND_PREF_KEY = 'hero_sound_preference';
+
+function getSavedSoundPref(): boolean {
+  try {
+    const saved = localStorage.getItem(SOUND_PREF_KEY);
+    // First-time visitor → default ON; returning visitor with saved 'off' → OFF
+    return saved === null ? true : saved === 'on';
+  } catch {
+    return true; // localStorage unavailable — default ON
+  }
+}
+
+function saveSoundPref(on: boolean): void {
+  try {
+    localStorage.setItem(SOUND_PREF_KEY, on ? 'on' : 'off');
+  } catch {
+    // silent fail
+  }
+}
+
+// ─── Audio state ──────────────────────────────────────────────────────────────
+// 'on'      — audio actually playing unmuted
+// 'off'     — user explicitly muted
+// 'blocked' — user wants sound but browser blocked unmuted autoplay → show ENABLE SOUND
+type AudioState = 'on' | 'off' | 'blocked';
+
 export const HeroSection: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  // Video State
-  const [isMuted, setIsMuted] = useState(true);
   const [videoHasEnded, setVideoHasEnded] = useState(false);
   const [videoAvailable, setVideoAvailable] = useState(true);
+  const [userWantsSound] = useState<boolean>(getSavedSoundPref);
+  const [audioState, setAudioState] = useState<AudioState>('blocked');
 
   const { heroContent, heroMedia } = siteConfig;
 
-  // Handle video end: hold final frame, do not loop, do not fade to black
-  const handleVideoEnded = () => {
+  // ── Video end: hold final frame ───────────────────────────────────────────
+  const handleVideoEnded = useCallback(() => {
     setVideoHasEnded(true);
-    if (videoRef.current) {
-      // Pause at final frame to ensure frame is held and does not jump or reset
-      videoRef.current.pause();
-    }
-  };
+    videoRef.current?.pause();
+  }, []);
 
-  // Replay entrance video
-  const handleReplayVideo = () => {
-    if (videoRef.current) {
-      videoRef.current.currentTime = 0;
-      setVideoHasEnded(false);
-      videoRef.current
-        .play()
-        .catch((err) => {
-          console.warn('Replay failed:', err);
-        });
-    }
-  };
-
-  // Toggle Sound with explicit user interaction
-  const toggleSound = () => {
-    if (videoRef.current) {
-      const nextMuted = !isMuted;
-      videoRef.current.muted = nextMuted;
-      setIsMuted(nextMuted);
-    }
-  };
-
-  // Video error handling (graceful fallback if media not yet present)
-  const handleVideoError = () => {
+  const handleVideoError = useCallback(() => {
     setVideoAvailable(false);
-  };
+  }, []);
 
-  // GSAP Coordinated Entrance Timeline
+  // ── Autoplay strategy on mount ────────────────────────────────────────────
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const startPlayback = async () => {
+      if (userWantsSound) {
+        // Attempt unmuted autoplay first
+        video.muted = false;
+        try {
+          await video.play();
+          setAudioState('on');
+          return;
+        } catch {
+          // Browser blocked unmuted — fall through to muted
+        }
+      }
+      // Muted autoplay (always succeeds in modern browsers)
+      video.muted = true;
+      try {
+        await video.play();
+      } catch {
+        // Even muted blocked — video will play on first user gesture
+      }
+      setAudioState(userWantsSound ? 'blocked' : 'off');
+    };
+
+    startPlayback();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // intentionally runs once on mount
+
+  // ── First-interaction: enable sound if user wants it ─────────────────────
+  useEffect(() => {
+    if (audioState !== 'blocked') return;
+
+    const handleInteraction = () => {
+      const video = videoRef.current;
+      if (!video) return;
+      if (video.paused || video.ended) {
+        // Video already ended before user interacted — no audio to restore
+        setAudioState('off');
+        return;
+      }
+      video.muted = false;
+      setAudioState('on');
+    };
+
+    document.addEventListener('click', handleInteraction, { once: true });
+    document.addEventListener('keydown', handleInteraction, { once: true });
+    return () => {
+      document.removeEventListener('click', handleInteraction);
+      document.removeEventListener('keydown', handleInteraction);
+    };
+  }, [audioState]);
+
+  // ── Sound toggle ──────────────────────────────────────────────────────────
+  const toggleSound = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (audioState === 'on') {
+      video.muted = true;
+      setAudioState('off');
+      saveSoundPref(false);
+    } else {
+      // 'off' or 'blocked' → user wants to enable
+      video.muted = false;
+      saveSoundPref(true);
+      if (video.paused || video.ended) {
+        setAudioState('off'); // no active audio
+      } else {
+        setAudioState('on');
+      }
+    }
+  }, [audioState]);
+
+  // ── Replay ────────────────────────────────────────────────────────────────
+  const handleReplayVideo = useCallback(async () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.currentTime = 0;
+    setVideoHasEnded(false);
+    video.muted = audioState !== 'on';
+    try {
+      await video.play();
+      if (!video.muted) setAudioState('on');
+    } catch (err) {
+      console.warn('Replay failed:', err);
+    }
+  }, [audioState]);
+
+  // ── GSAP Entrance Timeline ────────────────────────────────────────────────
   useGSAP(
     () => {
-      // Respect prefers-reduced-motion
       const prefersReducedMotion = window.matchMedia(
         '(prefers-reduced-motion: reduce)'
       ).matches;
@@ -72,260 +163,319 @@ export const HeroSection: React.FC = () => {
             '.hero-cta-group',
             '.hero-bottom-controls',
           ],
-          { opacity: 1, y: 0, clearProps: 'all' }
+          { opacity: 1, y: 0, yPercent: 0, clearProps: 'all' }
         );
         return;
       }
 
-      const tl = gsap.timeline({
-        defaults: { ease: 'power4.out' },
-      });
+      // Set initial invisible states to prevent FOUC before GSAP kicks in
+      gsap.set('.hero-cta-group', { opacity: 0, y: 18 });
+      gsap.set('.hero-bottom-controls', { opacity: 0, y: 10 });
+      gsap.set('.hero-availability', { opacity: 0, y: 15 });
+      gsap.set('.hero-headline-line', { yPercent: 110, opacity: 0 });
+      gsap.set('.hero-supporting-line', { opacity: 0, y: 14 });
 
-      // Immediate visual presence: background and video container are rendered instantly
-      tl.fromTo(
-        '.hero-availability',
-        { opacity: 0, y: 15 },
-        { opacity: 1, y: 0, duration: 0.6, delay: 0.15 }
-      )
-        .fromTo(
+      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+
+      tl.to('.hero-availability', { opacity: 1, y: 0, duration: 0.6, delay: 0.1 })
+        .to(
           '.hero-headline-line',
-          { yPercent: 110, opacity: 0 },
-          {
-            yPercent: 0,
-            opacity: 1,
-            duration: 0.9,
-            stagger: 0.12,
-          },
-          '-=0.4'
+          { yPercent: 0, opacity: 1, duration: 0.85, stagger: 0.1 },
+          '-=0.35'
         )
-        .fromTo(
+        .to(
           '.hero-supporting-line',
-          { opacity: 0, y: 16 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.7,
-            stagger: 0.08,
-          },
+          { opacity: 1, y: 0, duration: 0.6, stagger: 0.07 },
           '-=0.5'
         )
-        .fromTo(
-          '.hero-cta-group',
-          { opacity: 0, y: 18 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.7,
-          },
-          '-=0.4'
-        )
-        .fromTo(
-          '.hero-bottom-controls',
-          { opacity: 0, y: 10 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-          },
-          '-=0.3'
-        );
+        .to('.hero-cta-group', { opacity: 1, y: 0, duration: 0.65 }, '-=0.4')
+        .to('.hero-bottom-controls', { opacity: 1, y: 0, duration: 0.55 }, '-=0.35');
     },
     { scope: containerRef }
   );
 
-  // Autoplay attempt on mount
-  useEffect(() => {
-    const video = videoRef.current;
-    if (video) {
-      video.muted = true;
-      const playPromise = video.play();
-      if (playPromise !== undefined) {
-        playPromise.catch((_err) => {
-          // Autoplay rejection is handled gracefully
-        });
-      }
-    }
-  }, []);
+  // ── Sound control UI ──────────────────────────────────────────────────────
+  const soundLabel =
+    audioState === 'on' ? 'SOUND ON' : audioState === 'blocked' ? 'ENABLE SOUND' : 'SOUND OFF';
+  const SoundIcon = audioState === 'on' ? Volume2 : audioState === 'blocked' ? Radio : VolumeX;
+  const soundIsActive = audioState === 'on' || audioState === 'blocked';
 
+  // ── Render ────────────────────────────────────────────────────────────────
   return (
     <section
       ref={containerRef}
-      className="relative w-full min-h-[100svh] bg-black text-text-primary flex flex-col justify-between overflow-hidden pt-28 pb-8 md:pt-32 md:pb-12"
+      className="relative w-full bg-black text-text-primary overflow-hidden"
+      style={{ height: '100svh', minHeight: '580px' }}
       aria-label="Introduction & Character Showcase"
     >
-      {/* LAYER 1 & 2: PURE BLACK CANVAS + CINEMATIC CHARACTER VIDEO */}
+      {/* ── LAYER 2: Full-width cinematic video — no cropping ── */}
       <div
-        className="absolute inset-0 z-0 pointer-events-none select-none flex items-center justify-end overflow-hidden"
+        className="absolute inset-0 z-0 pointer-events-none select-none"
         aria-hidden="true"
       >
         {videoAvailable ? (
           <video
             ref={videoRef}
-            className="w-full h-full object-cover object-center md:object-right-top md:w-[62%] lg:w-[58%] opacity-90 transition-opacity duration-700"
+            className="absolute inset-0 w-full h-full"
+            style={{
+              objectFit: 'contain',
+              objectPosition: 'center right',
+            }}
             playsInline
-            muted={isMuted}
             preload="auto"
             poster={heroMedia.posterFallbackPng || undefined}
             onEnded={handleVideoEnded}
             onError={handleVideoError}
           >
-            {/* WebM source: add hero-desktop.webm to /assets/videos/ to enable (VP9, ~40% smaller) */}
             {heroMedia.desktopVideoWebm && (
               <source src={heroMedia.desktopVideoWebm} type="video/webm" />
             )}
             <source src={heroMedia.desktopVideoMp4} type="video/mp4" />
           </video>
         ) : (
-          /* Graceful Editorial Fallback if video files are still being uploaded */
-          <div className="relative w-full h-full md:w-[60%] flex items-center justify-center opacity-80">
-            <img
-              src={heroMedia.posterFallbackPng}
-              alt=""
-              onError={(e) => {
-                const target = e.currentTarget;
-                target.style.display = 'none';
-              }}
-              className="w-full h-full object-cover object-right"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
-          </div>
+          <img
+            src={heroMedia.posterFallbackPng}
+            alt=""
+            className="absolute inset-0 w-full h-full"
+            style={{ objectFit: 'contain', objectPosition: 'center right' }}
+            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+          />
         )}
 
-        {/* LAYER 3: CONTRAST VIGNETTES TO PROTECT TYPOGRAPHIC LEGIBILITY */}
-        {/* Left-to-Right contrast gradient on desktop: ensures left typography is razor sharp */}
-        <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent w-[65%]" />
-        {/* Bottom vignette: blends smoothly into services marquee */}
-        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black via-black/70 to-transparent" />
-        {/* Top subtle vignette under navbar */}
-        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/80 to-transparent" />
-        {/* Mobile top-to-bottom contrast overlay */}
-        <div className="md:hidden absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-black" />
+        {/* ── LAYER 3: Minimal contrast vignettes ── */}
+
+        {/* Desktop: left gradient — 55% wide, light touch so right-side character stays vivid */}
+        <div
+          className="hidden md:block absolute inset-y-0 left-0 z-10"
+          style={{
+            width: '58%',
+            background:
+              'linear-gradient(to right, #000000 25%, rgba(0,0,0,0.80) 55%, rgba(0,0,0,0.30) 80%, transparent 100%)',
+          }}
+        />
+
+        {/* Mobile: moderate overlay — video remains visible */}
+        <div
+          className="md:hidden absolute inset-0 z-10"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(0,0,0,0.60) 0%, rgba(0,0,0,0.35) 40%, rgba(0,0,0,0.75) 100%)',
+          }}
+        />
+
+        {/* Bottom fade into marquee section */}
+        <div
+          className="absolute inset-x-0 bottom-0 z-10"
+          style={{
+            height: '10rem',
+            background: 'linear-gradient(to top, #000000 15%, rgba(0,0,0,0.55) 60%, transparent 100%)',
+          }}
+        />
+
+        {/* Top fade under navbar */}
+        <div
+          className="absolute inset-x-0 top-0 z-10"
+          style={{
+            height: '6rem',
+            background: 'linear-gradient(to bottom, rgba(0,0,0,0.70) 0%, transparent 100%)',
+          }}
+        />
       </div>
 
-      {/* LAYER 4: HERO TYPOGRAPHY & CALL-TO-ACTION */}
-      <div className="site-container relative z-10 my-auto w-full">
-        <div className="max-w-2xl lg:max-w-3xl space-y-8 md:space-y-10">
-          {/* Availability Indicator */}
-          {heroContent.availability.isAvailable && (
-            <div className="hero-availability flex items-center gap-2.5">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
-              </span>
-              <span className="text-[11px] sm:text-xs font-semibold tracking-widest text-text-secondary uppercase">
-                {heroContent.availability.text}
-              </span>
-            </div>
-          )}
+      {/* ── LAYERS 4 & 5: Typography, CTAs, Controls ── */}
+      <div className="relative z-20 flex flex-col h-full">
 
-          {/* Main Headline (Line-by-line reveal with overflow masks) */}
-          <div className="space-y-1" aria-label="Hero Title">
-            {heroContent.headlineLines.map((line, index) => (
-              <div key={index} className="overflow-hidden py-0.5">
-                <span className="hero-headline-line block font-display hero-display-title text-text-primary">
-                  {line}
+        {/* Navbar spacer */}
+        <div className="shrink-0" style={{ height: 'clamp(4.5rem, 8vh, 6.5rem)' }} />
+
+        {/* Main content area — centred vertically in remaining space */}
+        <div className="site-container flex-1 flex flex-col justify-center">
+          <div
+            className="flex flex-col max-w-xl lg:max-w-2xl"
+            style={{ gap: 'clamp(1rem, 2.2vh, 1.75rem)' }}
+          >
+
+            {/* Availability badge */}
+            {heroContent.availability.isAvailable && (
+              <div className="hero-availability flex items-center gap-2.5">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
+                </span>
+                <span className="text-[10px] sm:text-[11px] font-semibold tracking-widest text-text-secondary uppercase">
+                  {heroContent.availability.text}
                 </span>
               </div>
-            ))}
-          </div>
+            )}
 
-          {/* Supporting Copy */}
-          <div className="space-y-1 max-w-lg">
-            {heroContent.supportingLines.map((line, index) => (
-              <p
-                key={index}
-                className="hero-supporting-line hero-lead-text font-normal"
+            {/* Display headline — GSAP line-by-line reveal */}
+            <div aria-label="Hero Title">
+              {heroContent.headlineLines.map((line, index) => (
+                <div
+                  key={index}
+                  className="overflow-hidden"
+                  style={{ paddingBottom: '0.06em' }}
+                >
+                  <span
+                    className="hero-headline-line block font-display font-bold uppercase text-text-primary"
+                    style={{
+                      fontSize: 'clamp(2.4rem, 5.2vw, 5.5rem)',
+                      lineHeight: '0.95',
+                      letterSpacing: '-0.03em',
+                    }}
+                  >
+                    {line}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Supporting copy */}
+            <div className="flex flex-col" style={{ gap: '0.15rem' }}>
+              {heroContent.supportingLines.map((line, index) => (
+                <p
+                  key={index}
+                  className="hero-supporting-line font-normal"
+                  style={{
+                    fontSize: 'clamp(0.875rem, 1.2vw, 1.0625rem)',
+                    lineHeight: '1.55',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  {line}
+                </p>
+              ))}
+            </div>
+
+            {/* CTAs */}
+            <div className="hero-cta-group flex flex-wrap items-center gap-3 pt-1">
+
+              {/* Primary — acid lime, always visible */}
+              <Link
+                to={heroContent.primaryCta.path}
+                className="group inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase transition-all duration-250 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                style={{
+                  backgroundColor: '#C6FF00',
+                  color: '#000000',
+                  padding: '0.75rem 1.5rem',
+                  letterSpacing: '0.12em',
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLElement).style.backgroundColor = '#d4ff26';
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLElement).style.backgroundColor = '#C6FF00';
+                }}
               >
-                {line}
-              </p>
-            ))}
-          </div>
+                <span>{heroContent.primaryCta.label}</span>
+                <ArrowUpRight
+                  size={13}
+                  aria-hidden="true"
+                  className="transition-transform duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </Link>
 
-          {/* Action CTAs */}
-          <div className="hero-cta-group flex flex-wrap items-center gap-4 pt-2">
-            {/* Primary CTA */}
-            <Link
-              to={heroContent.primaryCta.path}
-              className="group relative inline-flex items-center gap-3 border border-white/20 bg-text-primary px-7 py-3.5 text-xs font-bold tracking-widest uppercase text-black transition-all duration-300 hover:bg-accent hover:border-accent hover:text-black active:scale-[0.98]"
-            >
-              <span>{heroContent.primaryCta.label}</span>
-              <ArrowRight
-                size={14}
-                className="transition-transform duration-300 group-hover:translate-x-1"
-              />
-            </Link>
-
-            {/* Secondary CTA */}
-            <a
-              href={heroContent.secondaryCta.path}
-              className="group relative inline-flex items-center gap-2 border border-white/15 bg-transparent px-6 py-3.5 text-xs font-semibold tracking-widest uppercase text-text-primary transition-all duration-300 hover:border-white/35 hover:bg-white/5 active:scale-[0.98]"
-            >
-              <span>{heroContent.secondaryCta.label}</span>
-            </a>
+              {/* Secondary — ghost outline */}
+              <a
+                href={heroContent.secondaryCta.path}
+                className="group inline-flex items-center gap-2 border border-white/20 bg-transparent text-xs font-semibold tracking-widest uppercase text-text-primary transition-all duration-250 hover:border-white/40 hover:bg-white/5 active:scale-[0.98]"
+                style={{ padding: '0.75rem 1.5rem', letterSpacing: '0.12em' }}
+              >
+                <span>{heroContent.secondaryCta.label}</span>
+              </a>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* LAYER 5: INTERACTIVE BOTTOM CONTROLS (SCROLL INDICATOR, SOUND, REPLAY) */}
-      <div className="site-container relative z-10 w-full pt-8">
-        <div className="hero-bottom-controls flex items-end justify-between border-t border-white/10 pt-4 text-xs text-text-secondary">
-          {/* Scroll Indicator (Bottom Left) */}
-          <div className="flex items-center gap-3 select-none">
-            <div className="w-5 h-8 border border-white/20 rounded-full flex justify-center pt-1.5">
-              <span className="w-1 h-1.5 bg-accent rounded-full animate-bounce" />
+        {/* ── LAYER 5: Bottom controls strip ── */}
+        <div className="site-container shrink-0" style={{ paddingBottom: 'clamp(1.25rem, 3vh, 2rem)' }}>
+          <div
+            className="hero-bottom-controls flex items-center justify-between border-t pt-3.5"
+            style={{ borderColor: 'rgba(255,255,255,0.08)' }}
+          >
+
+            {/* Scroll indicator */}
+            <div className="flex items-center gap-3 select-none">
+              <div
+                className="flex justify-center pt-1.5"
+                style={{
+                  width: '1.25rem',
+                  height: '2rem',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                  borderRadius: '9999px',
+                }}
+              >
+                <span className="w-px h-1.5 bg-accent rounded-full animate-bounce" />
+              </div>
+              <span className="hidden sm:block text-[10px] font-medium tracking-widest uppercase text-text-muted">
+                {heroContent.scrollIndicatorText}
+              </span>
             </div>
-            <span className="text-[10px] sm:text-[11px] font-medium tracking-widest uppercase text-text-muted">
-              {heroContent.scrollIndicatorText}
-            </span>
-          </div>
 
-          {/* Audio & Replay Controls (Bottom Right) */}
-          <div className="flex items-center gap-4 sm:gap-6">
-            {/* Replay Entrance Video */}
-            <button
-              type="button"
-              onClick={handleReplayVideo}
-              className={`group inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium tracking-widest uppercase transition-colors focus:outline-none ${
-                videoHasEnded
-                  ? 'text-accent hover:text-white'
-                  : 'text-text-secondary hover:text-text-primary'
-              }`}
-              title="Replay cinematic character entrance"
-              aria-label="Replay cinematic character entrance"
-            >
-              <RotateCcw
-                size={12}
-                className="transition-transform duration-300 group-hover:-rotate-90 text-text-muted group-hover:text-accent"
-              />
-              <span className="hidden xs:inline">Replay</span>
-            </button>
+            {/* Right: Replay + Sound */}
+            <div className="flex items-center gap-4 sm:gap-5">
 
-            {/* Sound Toggle */}
-            <button
-              type="button"
-              onClick={toggleSound}
-              className="group inline-flex items-center gap-2 border border-white/10 bg-black/60 px-3 py-1.5 text-[10px] sm:text-[11px] font-semibold tracking-widest uppercase text-text-primary hover:border-accent hover:text-accent transition-all focus:outline-none"
-              aria-pressed={!isMuted}
-              aria-label={isMuted ? 'Turn video sound on' : 'Turn video sound off'}
-            >
-              {isMuted ? (
-                <>
-                  <VolumeX size={13} className="text-text-muted group-hover:text-accent" />
-                  <span>SOUND OFF</span>
-                </>
-              ) : (
-                <>
-                  <Volume2 size={13} className="text-accent" />
-                  <span>SOUND ON</span>
-                  {/* Minimal 3-bar soundwave indicator */}
-                  <span className="flex items-center gap-0.5 h-3 ml-0.5" aria-hidden="true">
-                    <span className="w-0.5 h-2 bg-accent animate-pulse" />
-                    <span className="w-0.5 h-3 bg-accent animate-pulse delay-75" />
-                    <span className="w-0.5 h-1.5 bg-accent animate-pulse delay-150" />
+              {/* Replay button */}
+              <button
+                type="button"
+                onClick={handleReplayVideo}
+                className={`group inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium tracking-widest uppercase transition-colors duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
+                  videoHasEnded ? 'text-accent' : 'text-text-secondary hover:text-text-primary'
+                }`}
+                aria-label="Replay cinematic entrance"
+              >
+                <RotateCcw
+                  size={11}
+                  aria-hidden="true"
+                  className={`transition-transform duration-300 group-hover:-rotate-180 ${
+                    videoHasEnded ? 'text-accent' : 'text-text-muted'
+                  }`}
+                />
+                <span className="hidden xs:inline">Replay</span>
+              </button>
+
+              {/* Sound toggle — 3 states */}
+              <button
+                type="button"
+                onClick={toggleSound}
+                className={`group inline-flex items-center gap-1.5 border px-3 py-1.5 text-[10px] sm:text-[11px] font-semibold tracking-widest uppercase transition-all duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
+                  soundIsActive
+                    ? 'border-accent/35 bg-accent/5 text-accent hover:border-accent/60'
+                    : 'border-white/10 bg-black/40 text-text-primary hover:border-white/25 hover:text-text-primary'
+                }`}
+                aria-pressed={audioState === 'on'}
+                aria-label={soundLabel}
+              >
+                <SoundIcon
+                  size={11}
+                  aria-hidden="true"
+                  className={`shrink-0 ${soundIsActive ? 'text-accent' : 'text-text-muted'}`}
+                />
+                <span>{soundLabel}</span>
+
+                {/* Animated waveform — only when actively playing with sound */}
+                {audioState === 'on' && !videoHasEnded && (
+                  <span
+                    className="flex items-end gap-px ml-0.5"
+                    style={{ height: '11px' }}
+                    aria-hidden="true"
+                  >
+                    {[6, 10, 7, 11, 5].map((h, i) => (
+                      <span
+                        key={i}
+                        className="bg-accent animate-pulse"
+                        style={{
+                          width: '1.5px',
+                          height: `${h}px`,
+                          animationDelay: `${i * 80}ms`,
+                          borderRadius: '1px',
+                        }}
+                      />
+                    ))}
                   </span>
-                </>
-              )}
-            </button>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </div>
