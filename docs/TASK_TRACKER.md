@@ -9,12 +9,14 @@
 | **Asset Integration** | Hero video & poster integration | **Completed** | Scanned public/assets, normalized double-extension filenames (hero-poster.png, portrait.jpg). Updated siteConfig.ts with actual file paths: MP4 only (no WebM yet), PNG poster (no WebP yet). Fixed HeroSection.tsx: poster uses PNG, WebM source renders conditionally when path is set. tsc 0 errors, eslint 0 errors, build clean. Committed `78f97db`. |
 | **GitHub Setup** | Remote repository connection | **Completed** | Configured `origin` → `https://github.com/AyshanMusfik/gd_portfolio.git`. Renamed branch `master` → `main`. Removed duplicate-extension files from tracking (kept on disk). Pushed 7 commits (`bf7a36f`). Upstream tracking set: `main` tracks `origin/main`. Remote verified: local and remote HEAD both at `bf7a36f`. |
 | **Hero Refinement** | Video, CTA, viewport, sound fixes | **Completed** | Full-width cinematic video (object-fit:contain, center right). Fixed CTA visibility (inline #C6FF00 bg). Viewport fit at 1280×720 through 1920×1080. Smart 3-state sound system with localStorage. Commit `cc36755`. tsc 0, eslint 0, build clean. |
+| **Homepage Polish** | Sound, interaction, mobile media | **Completed** | Sound always ON on page load (no localStorage persistence). First-interaction sound unlock fires on any click/touch/keydown — no button press required. Mobile hero: object-fit:cover + object-position:62% 18% makes character prominent on portrait viewports. Desktop unchanged. Commits `2a6875a`, `6cd55c7`, `3113197`. |
+| **GitHub Push** | Push homepage corrections to origin | **Completed** | All 5 commits (`cc36755`→`3113197`) pushed to `origin/main` with `feat: complete cinematic hero and responsive homepage`. Remote and local HEAD synchronized. |
 | **Task 03** | Advanced animations | **Pending** | GSAP entrance timeline enhancements, text reveal animations, page transitions, interactive cursor/magnetic accents. |
 | **Task 04** | Portfolio gallery & project details | **Pending** | Filtering system, masonry/grid layout, detail case study layout with media viewer and metadata. |
 | **Task 05** | About, skills, CV & contact | **Pending** | Designer biography, creative services, downloadable resume system, interactive contact form/drawer. |
 | **Task 06** | Responsive design & optimization | **Pending** | Touch navigation, mobile hero optimization, asset compression, Lighthouse performance audit. |
 | **Task 07** | Final QA & documentation | **Pending** | Cross-browser testing, accessibility audit (WCAG AA), broken link scan, final code review. |
-| **Task 08** | GitHub & Render deployment | **In Progress** | GitHub: ✅ Remote configured, main branch pushed (`bf7a36f`). Render: ⏳ Static site deploy pending (do not deploy until user requests). |
+| **Task 08** | GitHub & Render deployment | **In Progress** | GitHub: ✅ Remote configured, main branch pushed and up to date. Render: ⏳ Static site deploy pending (do not deploy until user requests). |
 
 ---
 

@@ -107,21 +107,24 @@ gd_portfolio/
   - `desktopVideoWebm`: `''` (not yet available — set path to re-enable WebM source)
   - `posterFallbackPng`: `/assets/images/profile/hero-poster.png` ✅ (uploaded)
   - `mobileFallback`: `/assets/images/profile/hero-poster.png` (reuses poster until hero-mobile.webp is added)
-- **Video element**: `absolute inset-0 w-full h-full`, `object-fit: contain`, `object-position: center right`.
-  - Preserves original 16:9 composition with no cropping.
-  - Black letterbox areas blend naturally into `#000000` page background.
-  - Do NOT set `object-fit: cover` — this aggressively crops the character.
+- **Video element**: `className="hero-media absolute inset-0 w-full h-full"` — no inline `style` for object-fit/position (CSS class handles responsive switching).
+  - **Desktop (≥768px)**: `object-fit: contain`, `object-position: center right` — full 16:9 composition preserved, black letterbox edges blend into `#000000` background.
+  - **Mobile (<768px)**: `object-fit: cover`, `object-position: 62% 18%` — character fills portrait frame prominently; face and body visible.
+  - Do NOT add inline `style={{ objectFit, objectPosition }}` — this blocks the CSS media query from applying mobile overrides.
   - Do NOT use `width: 60%` or similar column constraints on the video element.
-- **Sound system**: 3-state (`on` / `off` / `blocked`).
-  - Default preference: ON (first visit). Stored in `localStorage` key `hero_sound_preference`.
+- **Global CSS** (`src/styles/index.css`):
+  - `video.absolute { height: 100%; max-width: none; }` — overrides `height: auto` reset.
+  - `.hero-media { object-fit: cover; object-position: 62% 18%; }` — mobile default.
+  - `@media (min-width: 768px) { .hero-media { object-fit: contain; object-position: center right; } }` — desktop override.
+- **Sound system**: 3-state (`on` / `off` / `blocked`). No localStorage persistence — resets to `on` on every page load.
   - Autoplay: attempts unmuted → falls back to muted silently.
-  - `blocked` state shows "ENABLE SOUND" — resolved on first user interaction (click/key).
+  - `blocked` state shows "ENABLE SOUND" — resolved automatically on first user click, touch, or keydown anywhere on the page (no sound button click required).
+  - Sound toggle button (SOUND ON / SOUND OFF / ENABLE SOUND) reflects actual audio state.
 - The hero video must:
   - Play inline with `playsInline`.
   - Play entrance once and hold the final video frame (`onEnded` → pause).
   - Gracefully display poster fallback when video is unavailable.
   - Provide accessible sound toggle and replay controls.
-- **Global CSS**: `video.absolute { height: 100%; max-width: none; }` overrides the default `height: auto` reset for the full-bleed hero video element.
 
 ---
 
