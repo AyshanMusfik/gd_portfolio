@@ -37,7 +37,19 @@ Key aesthetic and technical pillars:
 - [ ] **Task 05**: About, skills, CV & contact.
 - [ ] **Task 06**: Responsive design & optimization.
 - [ ] **Task 07**: Final QA & documentation.
-- [ ] **Task 08**: GitHub & Render deployment.
+- [x] **GitHub Setup** (Task 08 partial): Remote configured, `main` branch pushed. 7 commits at `bf7a36f`. Render deployment pending.
+
+---
+
+## 5. Git & Deployment Status
+
+| Property | Value |
+|---|---|
+| **Remote** | `https://github.com/AyshanMusfik/gd_portfolio.git` |
+| **Branch** | `main` (tracks `origin/main`) |
+| **Latest Commit** | `bf7a36f` — chore(git): exclude double-extension upload artifacts |
+| **Remote State** | ✅ In sync — local HEAD = remote HEAD |
+| **Render Deploy** | ⏳ Pending — do not deploy until user requests |
 
 ---
 

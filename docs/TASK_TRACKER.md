@@ -7,12 +7,13 @@
 | **Task 02** | Design system & cinematic hero UI | **Completed** | Pure black editorial visual identity, Space Grotesk & Manrope typography system, responsive Navbar with drawer, cinematic HeroSection with video & poster fallback, audio & replay controls, GSAP entrance timeline, and services marquee. |
 | **Health Check** | Diagnostics & Environment Audit | **Completed** | Resolved root cause of 85 IDE TS17004 JSX errors & CSS unknownAtRules warnings via unified tsconfig and `.vscode/settings.json`. Verified builds, clean working tree, and 0 media bloat. |
 | **Asset Integration** | Hero video & poster integration | **Completed** | Scanned public/assets, normalized double-extension filenames (hero-poster.png, portrait.jpg). Updated siteConfig.ts with actual file paths: MP4 only (no WebM yet), PNG poster (no WebP yet). Fixed HeroSection.tsx: poster uses PNG, WebM source renders conditionally when path is set. tsc 0 errors, eslint 0 errors, build clean. Committed `78f97db`. |
+| **GitHub Setup** | Remote repository connection | **Completed** | Configured `origin` → `https://github.com/AyshanMusfik/gd_portfolio.git`. Renamed branch `master` → `main`. Removed duplicate-extension files from tracking (kept on disk). Pushed 7 commits (`bf7a36f`). Upstream tracking set: `main` tracks `origin/main`. Remote verified: local and remote HEAD both at `bf7a36f`. |
 | **Task 03** | Advanced animations | **Pending** | GSAP entrance timeline enhancements, text reveal animations, page transitions, interactive cursor/magnetic accents. |
 | **Task 04** | Portfolio gallery & project details | **Pending** | Filtering system, masonry/grid layout, detail case study layout with media viewer and metadata. |
 | **Task 05** | About, skills, CV & contact | **Pending** | Designer biography, creative services, downloadable resume system, interactive contact form/drawer. |
 | **Task 06** | Responsive design & optimization | **Pending** | Touch navigation, mobile hero optimization, asset compression, Lighthouse performance audit. |
 | **Task 07** | Final QA & documentation | **Pending** | Cross-browser testing, accessibility audit (WCAG AA), broken link scan, final code review. |
-| **Task 08** | GitHub & Render deployment | **Pending** | Remote repository synchronization, Render static site deploy, custom domain verification. |
+| **Task 08** | GitHub & Render deployment | **In Progress** | GitHub: ✅ Remote configured, main branch pushed (`bf7a36f`). Render: ⏳ Static site deploy pending (do not deploy until user requests). |
 
 ---
 
