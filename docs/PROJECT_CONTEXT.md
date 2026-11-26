@@ -42,9 +42,26 @@ Key aesthetic and technical pillars:
 ---
 
 ## 4. Media Asset Paths & Detection
-- `public/assets/videos/hero-desktop.webm`: Preferred high-efficiency WebM video.
-- `public/assets/videos/hero-desktop.mp4`: MP4 fallback video.
-- `public/assets/images/profile/hero-poster.webp`: Primary WebP poster fallback.
-- `public/assets/images/profile/hero-poster.png`: PNG poster fallback.
-- `public/assets/images/profile/hero-mobile.webp`: Mobile poster fallback.
-*Note: HeroSection dynamically detects asset availability and provides an elegant dark fallback until the user places the files into the folders.*
+
+> [!NOTE]
+> Assets were uploaded by the user during the asset integration session (commit `78f97db`).
+
+### Currently Available (confirmed on disk)
+| File | Path | Size | Notes |
+|---|---|---|---|
+| Hero video | `/assets/videos/hero-desktop.mp4` | 3.11 MB | Only source; H.264 MP4. |
+| Poster (PNG) | `/assets/images/profile/hero-poster.png` | 1.37 MB | Active poster for video element. |
+| Portrait | `/assets/images/profile/portrait.jpg` | 83 KB | Profile photo. |
+
+### Not Yet Available (optional upgrades)
+| File | Path | Purpose |
+|---|---|---|
+| WebM video | `/assets/videos/hero-desktop.webm` | VP9 codec, ~40% smaller. Add and set `desktopVideoWebm` in siteConfig.ts. |
+| WebP poster | `/assets/images/profile/hero-poster.webp` | Smaller poster variant. |
+| Mobile fallback | `/assets/images/profile/hero-mobile.webp` | Portrait-cropped mobile image. |
+
+> [!NOTE]
+> Original uploads had double extensions (`hero-poster.png.png`, `portrait.jpg.jpeg`). Normalized copies created. Originals preserved — do not delete.
+
+### Configuration
+All asset paths are centralized in [`src/data/siteConfig.ts`](../src/data/siteConfig.ts) under `heroMedia`. Setting a path to `''` safely disables that source element in the video tag.

@@ -23,13 +23,17 @@ All hero section copy is centralized in:
 ## 2. Cinematic Hero Video & Poster Upload
 When your character hero video is ready:
 1. Place video files in:
-   - `public/assets/videos/hero-desktop.webm` (preferred)
-   - `public/assets/videos/hero-desktop.mp4` (standard fallback)
+   - `public/assets/videos/hero-desktop.mp4` ✅ **Already uploaded**
+   - `public/assets/videos/hero-desktop.webm` *(optional — VP9 codec, ~40% smaller; set `desktopVideoWebm` in siteConfig.ts when added)*
 2. Place fallback posters in:
-   - `public/assets/images/profile/hero-poster.webp`
-   - `public/assets/images/profile/hero-poster.png`
-   - `public/assets/images/profile/hero-mobile.webp`
-3. Video automatically autoplays inline, muted by default, plays the entrance once, and locks the dramatic final pose without resetting or looping.
+   - `public/assets/images/profile/hero-poster.png` ✅ **Already uploaded**
+   - `public/assets/images/profile/hero-poster.webp` *(optional — smaller variant; set `posterFallbackWebp` in siteConfig.ts when added)*
+   - `public/assets/images/profile/hero-mobile.webp` *(optional — portrait crop for mobile; set `mobileFallback` in siteConfig.ts when added)*
+3. After placing files, update `src/data/siteConfig.ts` → `heroMedia` to point to the new paths.
+4. Video automatically autoplays inline, muted by default, plays the entrance once, and locks the dramatic final pose without resetting or looping.
+
+> [!CAUTION]
+> **Filename issue:** Some systems (especially Windows) may save uploaded files with double extensions (e.g. `hero-poster.png.png` or `portrait.jpg.jpeg`). These cannot be referenced in URLs as-is. Always rename uploaded assets to single-extension filenames before updating siteConfig paths.
 
 ---
 
