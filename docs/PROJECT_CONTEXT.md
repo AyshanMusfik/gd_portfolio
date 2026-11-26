@@ -4,41 +4,47 @@
 The goal of this project is to build an elite, cinematic, pure-black personal graphic designer portfolio website. The client is a multidisciplinary graphic designer and visual artist preparing for immediate high-stakes job applications and studio client acquisitions.
 
 Key aesthetic and technical pillars:
-- **Pure Black Identity**: Global canvas rooted in `#000000`, using layered dark surfaces (`#0A0A0C`, `#141416`, `#18181B`) for depth.
-- **Editorial Typography**: Stark contrast, large-scale headlines, refined typographic hierarchy, and museum-grade negative space.
-- **Cinematic Hero**: Integration of custom character video loop with graceful poster fallback, muted autoplay, and hold-last-frame dynamics.
-- **Buttery Motion**: Smooth scrolling powered by Lenis combined with choreographed GSAP entrance and reveal timelines.
-- **Zero Fiction**: Real data architecture only. No placeholder lorem-ipsum client names or fabricated project case studies.
+- **Pure Black Identity**: Global canvas rooted in `#000000`, using layered dark surfaces (`#0A0A0A`, `#111111`) and subtle `rgba(255,255,255,0.10)` borders.
+- **Selective Accent**: `#C6FF00` (Acid Lime) used sparingly for availability, active states, and micro-details.
+- **Editorial Typography**: Space Grotesk for bold headlines/display wordmarks and Manrope for interfaces and body copy.
+- **Cinematic Hero**: 5-layer composition integrating the custom character video (WebM/MP4) on the right, contrast vignettes, and line-by-line GSAP headline reveals on the left.
+- **Controls & Accessibility**: Sound toggle with animated soundwave indicator, replay entrance control, scroll indicator, and WCAG-compliant keyboard focus indicators.
+- **Services Marquee**: Seamless horizontal infinite loop separating disciplines with minimal stars (`✦`).
 
 ---
 
 ## 2. Technical Stack & Implementation Rationale
 | Layer | Tool | Rationale |
 |---|---|---|
-| **Framework** | React 19 + TypeScript | Industry standard component model with end-to-end type safety. |
+| **Framework** | React 19 + TypeScript | Industry standard component model with strict type safety. |
 | **Tooling** | Vite 6 | Sub-second HMR, optimized Rollup bundling, minimal footprint. |
 | **CSS System** | Tailwind CSS v3.4 + PostCSS | Utility-first styling combined with CSS custom variables for design tokens. |
-| **Motion** | GSAP 3 + @gsap/react | High-performance canvas and DOM choreography without jank. |
+| **Motion** | GSAP 3 + @gsap/react | High-performance coordinated DOM entrance timelines without layout shift. |
 | **Scroll** | Lenis v1.1 | Natural inertial scroll normalization with reduced-motion support. |
 | **Routing** | React Router v7 (`react-router-dom`) | Declarative client-side routing with clean URL parameters. |
+| **Typography** | Space Grotesk & Manrope | High-contrast editorial display combined with clean geometric grotesk. |
 | **Icons** | Lucide React | Sharp, consistent, tree-shakeable SVG icons. |
 | **Hosting** | Render Static Site | Global CDN edge delivery, automatic TLS, zero maintenance cost. |
 
 ---
 
-## 3. Current Implementation Status (Task 01)
-- [x] Workspace verified (Node.js v24.15.0, npm v11.12.1, Git v2.54.0).
-- [x] React 19, Vite, TypeScript, Tailwind CSS, GSAP, Lenis, React Router, Lucide React configured.
-- [x] Standard folder structure created with Git preservation across all media categories.
-- [x] Strongly typed data models established (`src/types/project.ts`, `src/data/profile.ts`, `src/data/projects.ts`, `src/data/navigation.ts`, `src/data/siteConfig.ts`).
-- [x] Client-side routing operational (`/`, `/work`, `/work/:slug`, 404).
-- [x] Global styling foundation (#000000 background, off-white text, design tokens, responsive container, focus states, reduced-motion).
-- [x] Cinematic hero media configurations prepared in `src/data/siteConfig.ts`.
-- [x] `render.yaml` static site specification prepared with SPA rewrite rules.
-- [x] Verification passed: TypeScript (`tsc -b`), ESLint (`eslint .`), Production Build (`vite build`).
+## 3. Implementation Status
+- [x] **Task 00**: Cinematic hero video generated externally by user.
+- [x] **Task 01**: Project foundation (Vite, React 19, TypeScript, Tailwind, Lenis, routing, verification).
+- [x] **Task 02**: Design system, responsive Navbar, 5-layer cinematic HeroSection, sound/replay controls, and Services Marquee.
+- [ ] **Task 03**: Advanced animations (GSAP enhancements, text reveal animations, page transitions).
+- [ ] **Task 04**: Portfolio gallery & project details.
+- [ ] **Task 05**: About, skills, CV & contact.
+- [ ] **Task 06**: Responsive design & optimization.
+- [ ] **Task 07**: Final QA & documentation.
+- [ ] **Task 08**: GitHub & Render deployment.
 
 ---
 
-## 4. Current Limitations & Next Steps
-- **Hero Video & Poster Assets**: Media files (`hero-desktop.mp4`, `hero-desktop.webm`, `hero-poster.webp`, `hero-mobile.webp`) will be added to `public/assets/` by the user.
-- **Visual Design & Typography Tokens**: To be fully refined in **Task 02: Design system and cinematic hero UI**.
+## 4. Media Asset Paths & Detection
+- `public/assets/videos/hero-desktop.webm`: Preferred high-efficiency WebM video.
+- `public/assets/videos/hero-desktop.mp4`: MP4 fallback video.
+- `public/assets/images/profile/hero-poster.webp`: Primary WebP poster fallback.
+- `public/assets/images/profile/hero-poster.png`: PNG poster fallback.
+- `public/assets/images/profile/hero-mobile.webp`: Mobile poster fallback.
+*Note: HeroSection dynamically detects asset availability and provides an elegant dark fallback until the user places the files into the folders.*

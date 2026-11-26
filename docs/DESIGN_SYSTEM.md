@@ -4,20 +4,21 @@
 ```css
 :root {
   /* Canvas Backgrounds */
-  --bg-color: #000000;         /* Pure pitch black primary canvas */
-  --surface-1: #0A0A0C;        /* Card & deep container background */
-  --surface-2: #141416;        /* Elevated panels, modals, dropdowns */
-  --surface-3: #18181B;        /* Highlighted interactive elements */
+  --bg-main: #000000;              /* Pure pitch black primary canvas */
+  --surface-secondary: #0A0A0A;    /* Card & deep container background */
+  --surface-elevated: #111111;     /* Elevated panels, modals, dropdowns */
 
   /* Text & Foreground */
-  --text-primary: #F4F4F5;     /* High-contrast off-white headline/body */
-  --text-muted: #A1A1AA;       /* Secondary details, descriptions */
-  --text-subtle: #71717A;      /* Footnotes, timestamps, meta markers */
+  --text-primary: #F5F5F5;         /* High-contrast off-white headline/body */
+  --text-secondary: #929292;       /* Secondary details, supporting copy */
+  --text-muted: #666666;           /* Footnotes, timestamps, meta markers */
+
+  /* Accent Highlight (Used Sparingly) */
+  --accent-color: #C6FF00;         /* Acid lime accent for availability, active states & micro-details */
 
   /* Borders & Dividers */
-  --border-subtle: #27272A;    /* Subtle division lines (1px) */
-  --border-focus: #FFFFFF;     /* High-contrast accessible focus ring */
-  --border-active: #3F3F46;    /* Hover & active border state */
+  --border-subtle: rgba(255, 255, 255, 0.10);       /* Subtle 1px boundary lines */
+  --border-subtle-hover: rgba(255, 255, 255, 0.25); /* Active / hover border state */
 }
 ```
 
@@ -25,46 +26,56 @@
 
 ## 2. Typography Foundation
 - **Font Stack**:
-  - `font-sans`: `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`
-  - `font-display`: `'Syne', 'Cinzel', system-ui, sans-serif` (to be stylized in Task 02)
-- **Typographic Scale**:
-  - `Display / Hero Title`: 4.5rem - 7rem (72px - 112px), `font-black`, uppercase, tracking tight (`-0.03em`), line height `0.95`.
-  - `Section Headline (H2)`: 2.25rem - 3.5rem (36px - 56px), `font-bold`, uppercase, tracking tight (`-0.02em`).
-  - `Project Title (H3)`: 1.25rem - 1.75rem (20px - 28px), `font-bold`, uppercase.
-  - `Meta Label`: 0.75rem (12px), `font-medium`, uppercase, tracking widest (`0.15em`).
-  - `Body Copy`: 0.875rem - 1rem (14px - 16px), regular/light, line height `1.6`.
+  - `font-display`: `'Space Grotesk', system-ui, -apple-system, sans-serif` — Used for all headings, display titles, and wordmarks.
+  - `font-sans`: `'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif` — Used for body copy, meta labels, and interactive UI controls.
+- **Fluid Scales with `clamp()`**:
+  - `--font-hero`: `clamp(2.75rem, 6.2vw, 6.25rem)` (44px - 100px), line-height `0.94`, tracking `-0.035em`, uppercase bold.
+  - `--font-hero-lead`: `clamp(0.9375rem, 1.4vw, 1.25rem)` (15px - 20px), line-height `1.55`.
+  - `--font-h1`: `clamp(2.25rem, 4.5vw, 4rem)`.
+  - `--font-h2`: `clamp(1.75rem, 3.2vw, 2.75rem)`.
+  - `--font-h3`: `clamp(1.25rem, 2vw, 1.75rem)`.
+  - `--font-body`: `clamp(0.875rem, 1.05vw, 1rem)`.
+  - `--font-caption`: `clamp(0.75rem, 0.85vw, 0.8125rem)`.
 
 ---
 
 ## 3. Spacing & Grid Scale
-- **Base Unit**: 4px (`--space-unit: 0.25rem`).
-- **Container**: Max width `1440px` (`.site-container`), horizontal padding `clamp(1rem, 4vw, 3rem)`.
-- **Vertical Section Rhythm**:
-  - Hero: `85vh` minimum height.
-  - Major Sections: `py-24` (6rem / 96px).
-  - Component Separation: `gap-8` (2rem / 32px) to `gap-12` (3rem / 48px).
+- **Container**: Max width `1600px` (`.site-container`), horizontal padding `clamp(1.25rem, 4vw, 3.5rem)`.
+- **Viewport Rhythm**:
+  - Hero Section: `min-h-[100svh]` (full viewport height).
+  - Services Marquee: `py-5`, infinite horizontal marquee.
+  - General section spacing: `pt-28 pb-12` to `py-24`.
 
 ---
 
-## 4. Components Foundation
-- **Buttons**:
-  - *Primary*: Background `#F4F4F5`, Text `#000000`, `font-semibold`, uppercase, tracking-wider, subtle hover brightness transition.
-  - *Secondary / Outline*: Border `1px solid #27272A`, Background transparent, Text `#F4F4F5`, hover `bg-surface-100`.
-- **Badges & Tags**:
-  - Rounded-full, border `1px solid #27272A`, background `rgba(24, 24, 27, 0.6)`, text `0.75rem` uppercase.
-- **Card Containers**:
-  - Pure black background with subtle `1px solid #27272A` borders, zero box-shadows, sharp or minimal (2px) radius.
+## 4. Components Specification
+### A. Navbar
+- Sticky top positioning with transparent background over the hero, transitioning to `bg-black/90 backdrop-blur-md border-b border-white/10` when scrolled (>40px).
+- Left: Wordmark with accent dot (`#C6FF00`).
+- Right: Navigation links with hover underline reveal, plus distinctive "Let's Talk" button with directional arrow (`ArrowUpRight`).
+- Mobile: Smooth full-screen drawer overlay with indexed numbering (`01`, `02`, `03`).
+
+### B. HeroSection
+- **5-Layer Architecture**:
+  1. *Layer 1*: Pitch black canvas (`#000000`).
+  2. *Layer 2*: Cinematic character video (`hero-desktop.webm` / `hero-desktop.mp4`), positioned predominantly on the right on desktop, with graceful poster fallback.
+  3. *Layer 3*: Contrast gradient vignettes (left-to-right on desktop, top-to-bottom on mobile) protecting text legibility.
+  4. *Layer 4*: Availability indicator with pinging accent dot, oversized headline revealed line-by-line via overflow hidden masks, supporting copy, and dual CTAs.
+  5. *Layer 5*: Interactive bottom controls (bouncing scroll indicator, replay entrance button, sound toggle with 3-bar soundwave indicator).
+
+### C. Services Marquee
+- Horizontal marquee immediately below hero with thin `border-y border-white/10`.
+- Continuous smooth scroll at 32s per cycle, pauses on hover, with minimal geometric star separator (`✦`).
+- Accessibility: screen-reader hidden duplicate track (`aria-hidden="true"`); static scrollable fallback for reduced-motion users.
 
 ---
 
-## 5. Motion & Animation Principles
-- **Inertial Smooth Scrolling**: Handled globally via Lenis (duration `1.2s`, exponential easing).
-- **GSAP Timelines**: Used for entrance choreography (hero titles, video masks, stagger reveals).
-- **Reduced Motion**: All animations disabled when `prefers-reduced-motion: reduce` is matched in the browser.
-
----
-
-## 6. Accessibility
-- All interactive links and buttons have clear, high-contrast `:focus-visible` outlines.
-- Skip-to-content anchor provided on all pages.
-- ARIA labels on all iconography and icon-only triggers.
+## 5. Animation Conventions (GSAP)
+- **Entrance Timeline**:
+  - Timeline starts with fast 0.15s initial offset.
+  - Line-by-line headline reveal with `yPercent: 110` to `0`, `ease: "power4.out"`.
+  - Total sequence completes within ~1.2s to 1.5s (no artificial long loading screens).
+- **Reduced Motion**:
+  - Checked via `window.matchMedia('(prefers-reduced-motion: reduce)')`.
+  - GSAP animations skipped immediately (`gsap.set(..., { opacity: 1, y: 0 })`).
+  - Marquee animation stopped, rendered as static accessible row.

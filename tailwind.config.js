@@ -6,23 +6,27 @@ export default {
     extend: {
       colors: {
         background: '#000000',
-        foreground: '#F4F4F5',
-        muted: '#A1A1AA',
-        'muted-dark': '#71717A',
         surface: {
-          50: '#18181B',
-          100: '#141416',
-          200: '#0F0F11',
-          300: '#0A0A0C',
+          secondary: '#0A0A0A',
+          elevated: '#111111',
+        },
+        text: {
+          primary: '#F5F5F5',
+          secondary: '#929292',
+          muted: '#666666',
+        },
+        accent: {
+          DEFAULT: '#C6FF00',
+          hover: '#b5ea00',
         },
         border: {
-          subtle: '#27272A',
-          DEFAULT: '#3F3F46',
+          subtle: 'rgba(255, 255, 255, 0.10)',
+          'subtle-hover': 'rgba(255, 255, 255, 0.25)',
         },
       },
       fontFamily: {
         sans: [
-          'Inter',
+          'Manrope',
           '-apple-system',
           'BlinkMacSystemFont',
           '"Segoe UI"',
@@ -30,20 +34,29 @@ export default {
           'sans-serif',
         ],
         display: [
-          'Syne',
-          'Cinzel',
-          '"Cabinet Grotesk"',
+          '"Space Grotesk"',
           'system-ui',
+          '-apple-system',
           'sans-serif',
         ],
+      },
+      letterSpacing: {
+        tightest: '-0.04em',
+        tighter: '-0.03em',
+        tight: '-0.015em',
+        widest: '0.18em',
+        ultra: '0.25em',
       },
       spacing: {
         18: '4.5rem',
         22: '5.5rem',
+        26: '6.5rem',
         30: '7.5rem',
       },
       screens: {
-        xs: '480px',
+        xs: '420px',
+        '2xl': '1536px',
+        '3xl': '1920px',
       },
     },
   },

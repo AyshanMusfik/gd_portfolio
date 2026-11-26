@@ -4,15 +4,17 @@ import { projects } from '../data/projects';
 
 export const WorkPage: React.FC = () => {
   return (
-    <div className="w-full py-20">
+    <div className="w-full pt-32 pb-24 min-h-screen bg-black">
       <div className="site-container space-y-12">
         {/* Page Header */}
         <div className="space-y-4 max-w-2xl">
-          <p className="text-xs uppercase tracking-widest text-muted">Archive & Index</p>
-          <h1 className="text-4xl sm:text-6xl font-black uppercase tracking-tight">
+          <p className="text-xs uppercase tracking-widest text-text-muted">
+            Archive & Index
+          </p>
+          <h1 className="font-display text-4xl sm:text-6xl font-black uppercase tracking-tight text-text-primary">
             Portfolio Work
           </h1>
-          <p className="text-muted text-base leading-relaxed">
+          <p className="text-text-secondary text-base leading-relaxed">
             Curated archive of brand identities, editorial publications, poster designs, and digital experiences.
           </p>
         </div>
@@ -23,20 +25,20 @@ export const WorkPage: React.FC = () => {
             <Link
               key={project.id}
               to={`/work/${project.slug}`}
-              className="group block border border-border-subtle bg-surface-100 p-6 rounded-sm transition-all hover:border-foreground/30"
+              className="group block border border-border-subtle bg-surface-secondary p-6 rounded-none transition-all duration-300 hover:border-accent"
             >
-              <div className="aspect-[4/3] bg-surface-200 rounded-sm mb-5 flex items-center justify-center border border-border-subtle/50 text-muted-dark text-xs uppercase tracking-widest text-center px-4">
+              <div className="aspect-[4/3] bg-surface-elevated mb-5 flex items-center justify-center border border-border-subtle text-text-muted text-xs uppercase tracking-widest text-center px-4">
                 [Asset: {project.coverImage.src}]
               </div>
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs text-muted tracking-wider uppercase">
+                <div className="flex items-center justify-between text-[11px] text-text-muted tracking-widest uppercase">
                   <span>{project.category}</span>
                   <span>{project.year}</span>
                 </div>
-                <h2 className="text-lg font-bold uppercase tracking-tight text-foreground group-hover:text-neutral-300 transition-colors">
+                <h2 className="font-display text-lg font-bold uppercase tracking-tight text-text-primary group-hover:text-accent transition-colors">
                   {project.title}
                 </h2>
-                <p className="text-xs text-muted leading-relaxed line-clamp-2">
+                <p className="text-xs text-text-secondary leading-relaxed line-clamp-2">
                   {project.shortDescription}
                 </p>
               </div>
